@@ -1,0 +1,291 @@
+/*
+ * Instructional entry cover.
+ * Graphic marks are CSS, using the official tokens.
+ */
+
+html,
+body {
+	margin: 0;
+	min-height: 100%;
+	background: var(--color-bg-brand);
+	color: var(--color-fg-strong);
+}
+
+body {
+	box-sizing: border-box;
+	min-height: 100dvh;
+	display: grid;
+	place-items: center;
+	padding: var(--space-6);
+	padding-left: calc(var(--space-6) + var(--space-6));
+}
+
+.field {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+
+.stripes {
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: var(--space-6);
+	background: repeating-linear-gradient(
+		90deg,
+		var(--color-ink) 0 var(--space-2),
+		var(--color-paper) var(--space-2) var(--space-4)
+	);
+}
+
+.circle {
+	position: absolute;
+	border-radius: var(--radius-pill);
+}
+
+.circle-yellow {
+	width: var(--space-10);
+	height: var(--space-10);
+	top: var(--space-8);
+	right: var(--space-10);
+	background: var(--color-yellow);
+}
+
+.circle-blue {
+	width: var(--space-5);
+	height: var(--space-5);
+	right: var(--space-5);
+	bottom: var(--space-5);
+	background: var(--color-blue);
+}
+
+.circle-white {
+	width: var(--space-4);
+	height: var(--space-4);
+	top: var(--space-16);
+	left: var(--space-12);
+	background: var(--color-white);
+}
+
+.cross {
+	position: absolute;
+	width: var(--space-4);
+	height: var(--stroke-1);
+	background: var(--color-white);
+}
+
+.cross::after {
+	content: "";
+	position: absolute;
+	top: calc((var(--space-4) - var(--stroke-1)) / -2);
+	left: calc((var(--space-4) - var(--stroke-1)) / 2);
+	width: var(--stroke-1);
+	height: var(--space-4);
+	background: var(--color-white);
+}
+
+.cross-a {
+	top: var(--space-10);
+	left: var(--space-16);
+}
+
+.cross-b {
+	right: var(--space-16);
+	bottom: var(--space-8);
+}
+
+.cover {
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	width: min(100%, calc(var(--space-16) * 6));
+	max-height: calc(100dvh - var(--space-6) * 2 - var(--space-2));
+	min-height: calc(100dvh - var(--space-6) * 2 - var(--space-2));
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--space-8);
+	padding: var(--space-10);
+	background: var(--color-bg-editorial);
+	border: var(--stroke-2) solid var(--color-border);
+	border-radius: var(--radius-none);
+	box-shadow: var(--shadow-hard);
+}
+
+.wordmark {
+	align-self: flex-start;
+	margin: 0;
+	padding: var(--space-2) var(--space-4);
+	background: var(--color-bg-highlight);
+	color: var(--color-fg-on-highlight);
+	border: var(--stroke-button) solid var(--color-border);
+	border-radius: var(--radius-none);
+	box-shadow: var(--shadow-hard-sm);
+	font-family: var(--font-wordmark);
+	font-size: var(--text-heading-md);
+	font-weight: var(--weight-bold);
+	line-height: var(--leading-none);
+}
+
+.cover h1 {
+	max-width: 11em;
+	margin: 0;
+	color: var(--color-fg-strong);
+	font-family: var(--font-display);
+	font-size: var(--text-display-lg);
+	font-weight: var(--weight-regular);
+	line-height: var(--leading-tight);
+	text-wrap: balance;
+}
+
+.tagline {
+	margin: 0;
+	color: var(--color-fg);
+	font-family: var(--font-label);
+	font-size: var(--text-body-sm);
+	font-weight: var(--weight-regular);
+	line-height: var(--leading-body);
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+.enter {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-4);
+	margin-top: var(--space-2);
+	padding: var(--space-3) var(--space-5);
+	background: var(--color-bg-highlight);
+	color: var(--color-fg-on-highlight);
+	border: var(--stroke-button) solid var(--color-border);
+	border-radius: var(--radius-none);
+	box-shadow: var(--shadow-hard-sm);
+	font-family: var(--font-subheading);
+	font-size: var(--text-body-lg);
+	font-weight: var(--weight-bold);
+	line-height: var(--leading-none);
+	text-decoration: none;
+	transition:
+		transform var(--motion-duration-fast) var(--motion-ease),
+		box-shadow var(--motion-duration-fast) var(--motion-ease);
+}
+
+.enter:hover {
+	transform: translateY(var(--motion-hover-offset));
+	box-shadow: var(--shadow-hard);
+}
+
+.enter:active {
+	transform: translate(var(--motion-press-offset), var(--motion-press-offset));
+	box-shadow: none;
+}
+
+.enter:focus-visible {
+	outline: var(--stroke-2) solid var(--color-border);
+	outline-offset: var(--space-2);
+}
+
+.pixel-arrow {
+	position: relative;
+	width: var(--space-4);
+	height: calc(var(--space-4) + var(--space-1));
+	flex: none;
+}
+
+.pixel-arrow::before {
+	content: "";
+	position: absolute;
+	top: var(--space-2);
+	left: 0;
+	width: var(--space-1);
+	height: var(--space-1);
+	background: var(--color-ink);
+	box-shadow:
+		0 calc(var(--space-2) * -1) 0 var(--color-ink),
+		var(--space-1) calc(var(--space-2) * -1) 0 var(--color-ink),
+		0 calc(var(--space-1) * -1) 0 var(--color-ink),
+		var(--space-1) calc(var(--space-1) * -1) 0 var(--color-ink),
+		var(--space-2) calc(var(--space-1) * -1) 0 var(--color-ink),
+		var(--space-1) 0 0 var(--color-ink),
+		var(--space-2) 0 0 var(--color-ink),
+		var(--space-3) 0 0 var(--color-ink),
+		0 var(--space-1) 0 var(--color-ink),
+		var(--space-1) var(--space-1) 0 var(--color-ink),
+		var(--space-2) var(--space-1) 0 var(--color-ink),
+		0 var(--space-2) 0 var(--color-ink),
+		var(--space-1) var(--space-2) 0 var(--color-ink);
+}
+
+@media (max-width: 720px) {
+	body {
+		padding: var(--space-4);
+		padding-left: calc(var(--space-4) + var(--space-4));
+	}
+
+	.stripes {
+		width: var(--space-4);
+	}
+
+	.circle-yellow {
+		width: var(--space-8);
+		height: var(--space-8);
+		top: var(--space-4);
+		right: var(--space-4);
+	}
+
+	.circle-white,
+	.cross-a {
+		display: none;
+	}
+
+	.cover {
+		max-height: calc(100dvh - var(--space-4) * 2 - var(--space-2));
+		min-height: calc(100dvh - var(--space-4) * 2 - var(--space-2));
+		padding: var(--space-6);
+		gap: var(--space-6);
+	}
+
+	.wordmark {
+		font-size: var(--text-heading-sm);
+	}
+
+	.cover h1 {
+		font-size: var(--text-display-md);
+	}
+}
+
+@media (max-height: 520px) {
+	body {
+		padding-top: var(--space-3);
+		padding-bottom: var(--space-3);
+	}
+
+	.cover {
+		max-height: none;
+		min-height: 0;
+		padding: var(--space-5);
+		gap: var(--space-4);
+	}
+
+	.cover h1 {
+		font-size: var(--text-display-md);
+	}
+
+	.circle-blue,
+	.cross-b {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.enter {
+		transition: none;
+	}
+
+	.enter:hover,
+	.enter:active {
+		transform: none;
+	}
+}

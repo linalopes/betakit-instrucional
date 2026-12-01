@@ -10,9 +10,9 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-02 — Existing Tiled Map Integration.
+03 — Entry Cover.
 
-The supplied makerspace renders at `/map/`. Product interface, avatar movement, and editorial content are not part of this phase.
+`/` is the instructional entry cover. `/map/` remains the spatial preview.
 
 ## Technology stack
 
@@ -117,7 +117,7 @@ betakit-instrucional/
 
 `svelte.config.js` is required by the Astro Svelte integration. `.vscode/` contains the editor settings created by the Astro scaffold.
 
-`src/pages/index.astro` is a technical entry point used to confirm that the project runs. It is not a product interface.
+`src/pages/index.astro` is the instructional entry cover. `/map/` is the spatial preview.
 
 ## Tiled map
 

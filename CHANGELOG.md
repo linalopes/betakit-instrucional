@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — Entry Cover
+
+- Turned `/` into the instructional cover: wordmark, title, tagline, and one action.
+- Linked “entrar no ateliê” to the spatial preview at `/map/`.
+
 ## 0.2.0 — Existing Tiled Map Integration
 
 - Prepared the supplied `makerspace.tmj` for Phaser 4.2.1 by embedding its external tilesets at build time.
