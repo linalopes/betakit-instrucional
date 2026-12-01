@@ -1,0 +1,86 @@
+OK JSON válido: makerspace.tmj, beta-kit.tiled-project, architecture.tsj, furniture.tsj
+OK tileset existe: tilesets/architecture.tsj
+OK imagem existe: architecture.png
+OK architecture: imagem 256x224 = imagewidth/imageheight
+OK architecture: 8 colunas × 32 px, alinhado à grade
+OK architecture: tilecount 56
+OK tileset existe: tilesets/furniture.tsj
+OK imagem existe: furniture.png
+OK furniture: imagem 512x384 = imagewidth/imageheight
+OK furniture: 16 colunas × 32 px, alinhado à grade
+OK furniture: tilecount 192
+OK firstgid do furniture = 1 + tilecount(architecture)
+OK layer 'Ground & Garden': 3072 células (64×48), 3072 preenchidas, GIDs ≤ 248
+OK layer 'Floors': 3072 células (64×48), 1370 preenchidas, GIDs ≤ 248
+OK layer 'Walls & Doors': 3072 células (64×48), 304 preenchidas, GIDs ≤ 248
+OK layer 'Furniture': 3072 células (64×48), 368 preenchidas, GIDs ≤ 248
+OK layer 'Foreground': 3072 células (64×48), 69 preenchidas, GIDs ≤ 248
+OK 244 objetos com IDs únicos; nextobjectid=245
+OK 44 zonas de interação com propriedade id única
+OK todas as zonas têm id, room, interaction, content
+OK Collisions: 168 retângulos cobrem exatamente 780 células sólidas
+OK spawn_main em área livre (células (27, 41) e vizinha)
+OK sala 'papelao' alcançável a partir do spawn
+OK sala 'impressao_3d' alcançável a partir do spawn
+OK sala 'laser' alcançável a partir do spawn
+OK sala 'eletronica' alcançável a partir do spawn
+OK sala 'copa' alcançável a partir do spawn
+OK sala 'criatividade' alcançável a partir do spawn
+OK sala 'biblioteca' alcançável a partir do spawn
+OK sala 'pedagogia' alcançável a partir do spawn
+OK sala 'jardim' alcançável a partir do spawn
+OK sala 'jardim_leste' alcançável a partir do spawn
+OK sala 'patio_exaustao' alcançável a partir do spawn
+OK zona 'papelao_mesa_estruturas' alcançável sem atravessar colisões
+OK zona 'papelao_mesa_mecanismos' alcançável sem atravessar colisões
+OK zona 'papelao_amostras_encaixes' alcançável sem atravessar colisões
+OK zona 'papelao_ferramentas' alcançável sem atravessar colisões
+OK zona 'impressao3d_impressora' alcançável sem atravessar colisões
+OK zona 'impressao3d_filamentos' alcançável sem atravessar colisões
+OK zona 'impressao3d_pecas' alcançável sem atravessar colisões
+OK zona 'laser_maquina' alcançável sem atravessar colisões
+OK zona 'laser_seguranca' alcançável sem atravessar colisões
+OK zona 'laser_exaustao' alcançável sem atravessar colisões
+OK zona 'eletronica_bancada_modulos' alcançável sem atravessar colisões
+OK zona 'eletronica_bancada_sensores' alcançável sem atravessar colisões
+OK zona 'eletronica_componentes' alcançável sem atravessar colisões
+OK zona 'eletronica_ferramentas' alcançável sem atravessar colisões
+OK zona 'criatividade_mesa_ideacao' alcançável sem atravessar colisões
+OK zona 'criatividade_mesa_prototipos' alcançável sem atravessar colisões
+OK zona 'criatividade_parede_referencias' alcançável sem atravessar colisões
+OK zona 'criatividade_materiais' alcançável sem atravessar colisões
+OK zona 'biblioteca_estantes' alcançável sem atravessar colisões
+OK zona 'biblioteca_leitura' alcançável sem atravessar colisões
+OK zona 'pedagogia_mesa_planejamento' alcançável sem atravessar colisões
+OK zona 'pedagogia_quadro' alcançável sem atravessar colisões
+OK zona 'pedagogia_computador' alcançável sem atravessar colisões
+OK zona 'copa_cafe' alcançável sem atravessar colisões
+OK zona 'copa_mini_lousa' alcançável sem atravessar colisões
+OK zona 'copa_espaco_pessoal' alcançável sem atravessar colisões
+OK zona 'copa_mesa_compartilhada' alcançável sem atravessar colisões
+OK zona 'copa_orientacao' alcançável sem atravessar colisões
+OK zona 'jardim_canteiros' alcançável sem atravessar colisões
+OK zona 'jardim_mesa_experimentos' alcançável sem atravessar colisões
+OK zona 'jardim_estufa' alcançável sem atravessar colisões
+OK zona 'jardim_pausa' alcançável sem atravessar colisões
+OK zona 'door_papelao_copa' alcançável sem atravessar colisões
+OK zona 'door_papelao_eletronica' alcançável sem atravessar colisões
+OK zona 'door_impressao3d_copa' alcançável sem atravessar colisões
+OK zona 'door_laser_copa' alcançável sem atravessar colisões
+OK zona 'door_eletronica_copa' alcançável sem atravessar colisões
+OK zona 'door_biblioteca_copa' alcançável sem atravessar colisões
+OK zona 'door_criatividade_copa' alcançável sem atravessar colisões
+OK zona 'door_pedagogia_copa' alcançável sem atravessar colisões
+OK zona 'door_criatividade_pedagogia' alcançável sem atravessar colisões
+OK zona 'door_criatividade_jardim' alcançável sem atravessar colisões
+OK zona 'exit_laser_exterior' alcançável sem atravessar colisões
+OK zona 'entrance_main' alcançável sem atravessar colisões
+OK spawn_main em célula livre e alcançável
+OK spawn_copa em célula livre e alcançável
+OK spawn_papelao em célula livre e alcançável
+OK spawn_eletronica em célula livre e alcançável
+OK spawn_criatividade em célula livre e alcançável
+OK spawn_biblioteca em célula livre e alcançável
+OK spawn_pedagogia em célula livre e alcançável
+OK spawn_impressao_3d em célula livre e alcançável
+OK spawn_laser em célula livre e alcançável

@@ -1,0 +1,913 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.2",
+ "name": "architecture",
+ "image": "architecture.png",
+ "imagewidth": 256,
+ "imageheight": 224,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "columns": 8,
+ "tilecount": 56,
+ "margin": 0,
+ "spacing": 0,
+ "tiles": [
+  {
+   "id": 0,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "grass_flowers"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "grass_shade"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "path_stone"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "soil"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "patio"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "gravel"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "ground",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "hedge"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_neutral"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_papelao"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_impressao3d"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_laser"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_eletronica"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_copa"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_criatividade"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_biblioteca"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_pedagogia"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_hazard"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "doormat"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_grating"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_neutral_plain"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_wood"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_concrete_plain"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "floor",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "floor_kraft_plain"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_00"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_01"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_02"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_03"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_04"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_05"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_06"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_07"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_08"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_09"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_10"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_11"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_12"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_13"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_14"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "wall_15"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "type": "window",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "window_h"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "type": "window",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "window_v"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "door_h"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "door_v"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "entrance_l"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "entrance_r"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "exit_door_v"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "type": "wall",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "vent_wall_v"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "type": "fence",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fence_h"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "type": "fence",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "fence_v"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "type": "door",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "exit_door_h"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "type": "spare",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "spare_51"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "type": "spare",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "spare_52"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "type": "spare",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "spare_53"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "type": "spare",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "spare_54"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "type": "spare",
+   "properties": [
+    {
+     "name": "name",
+     "type": "string",
+     "value": "spare_55"
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    }
+   ]
+  }
+ ]
+}

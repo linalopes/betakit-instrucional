@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — Existing Tiled Map Integration
+
+- Prepared the supplied `makerspace.tmj` for Phaser 4.2.1 by embedding its external tilesets at build time.
+- Rendered the map at `/map/`, fitting it to the viewport and omitting technical object overlays.
+- Kept the editable Tiled files in `design/tiled/production/` separate from generated `public/maps/` assets.
+
 ## 0.1.0 — Project Foundation
 
 - Selected Node.js 26.14.0 LTS and npm as the development environment.

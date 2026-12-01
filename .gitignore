@@ -4,6 +4,9 @@ node_modules/
 # build output
 dist/
 
+# generated Tiled runtime assets
+public/maps/
+
 # astro generated caches
 .astro/
 

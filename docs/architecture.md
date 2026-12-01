@@ -12,7 +12,7 @@ Tiled is the source of truth for spatial design. Original `.tiled-project`, `.tm
 
 Official Tiled documentation: https://doc.mapeditor.org/en/stable/
 
-No Tiled project is included in Phase 01. Integration belongs to a later phase.
+The supplied project is `design/tiled/production/`. Phaser 4.2.1 cannot load its external `.tsj` tilesets. `scripts/prepare-map.mjs` embeds those tilesets into `public/maps/` at development and build time. It does not modify the Tiled sources. `npm run prepare-map` regenerates the runtime files after a Tiled edit.
 
 ## Editorial content
 
@@ -40,12 +40,12 @@ User-facing content is Brazilian Portuguese (`pt-BR`). Source code and technical
 
 | Concern | Status |
 |---|---|
-| Astro application shell | Installed. Static output. One technical entry page at `src/pages/index.astro`. |
-| Svelte interface | Official integration installed. No interface components yet. |
-| Phaser spatial engine | Installed as a dependency. Not imported, initialized, or used. |
+| Astro application shell | Installed. Static output. `src/pages/index.astro` remains the technical entry. `/map/` is the spatial preview. |
+| Svelte interface | `MapViewer.svelte` mounts the map viewer in the browser. |
+| Phaser spatial engine | Phaser 4.2.1 renders the prepared map in `src/map/createMakerspaceGame.ts`. It is created only in the browser. |
 | TypeScript | Strict mode, through `astro/tsconfigs/strict`. |
-| Tiled spatial assets | Directory reserved. No maps, tilesets, or artwork. |
-| Brand tokens | `src/styles/tokens.css`, `typography.css`, and `global.css`. |
+| Tiled spatial assets | Source in `design/tiled/production/`. Runtime copy in generated `public/maps/`. |
+| Brand tokens | `src/styles/tokens.css`, `typography.css`, and `global.css`. The preview background uses the editorial token. |
 
 Astro configuration lives in `astro.config.mjs`. Svelte preprocessing lives in `svelte.config.js`.
 
@@ -66,4 +66,4 @@ These are boundaries for later work. Phase 01 does not add packages, modules, or
 
 ## What is intentionally absent
 
-There is no component library, router UI, map compiler, Phaser scene, content collection, persistence layer, authentication, backend, or deployment configuration. Those are separate phases and need their own prompts.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. There is no avatar, camera control, collision system, content collection, persistence layer, authentication, backend, or deployment configuration.
