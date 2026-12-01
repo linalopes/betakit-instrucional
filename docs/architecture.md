@@ -50,7 +50,25 @@ The default spawn is the Spawn Points object with `default: true`. Its `x`, `y`,
 
 Collision rectangles come from the Collisions object layer, including objects on a hidden layer. `collides: false` skips an object. Layer visibility does not. Rotated or non-rectangular objects are reported and not used. Movement is separated by axis so the avatar slides along walls, and each step stays shorter than the footprint so a long frame cannot tunnel. The world boundary stops the footprint.
 
-At fitted zoom the camera does not follow. When zoomed in, it eases toward the avatar unless the participant has panned, pinched, or used the wheel. The next walking key resumes following. Enquadrar mapa fits the whole map and does not move the avatar. Portrait orientation, window blur, and a hidden document clear held keys. Touch does not move the avatar.
+At fitted zoom the camera does not follow. When zoomed in, it eases toward the avatar unless the participant has panned, pinched, or used the wheel. The next walking key, or a new destination, resumes following. Enquadrar mapa fits the whole map and does not move the avatar. Portrait orientation, window blur, and a hidden document clear held keys and any automatic walk. Returning does not resume that walk.
+
+### Destination movement
+
+`src/map/pathfinding.ts` builds one navigation grid when the map loads. `NAVIGATION_CELL` is 8 world pixels. The grid size is `ceil(world / cell)` on each axis, read from the loaded map. On the current 2048×1536 makerspace that is 256×192 cells. A cell center is walkable only when `prepareFootprintQuery` reports that the existing 14×8 footprint fits in the world and misses every Collisions rectangle. The footprint still extends upward from the feet. The grid is not drawn.
+
+A primary click or a one-finger tap that is not a drag, pinch, or right-click is converted with the existing screen-to-world function. In overview, an indoor room or its plaque still uses direct entry and takes precedence. Any other walkable point, and any floor tap while a room is framed, asks the avatar to walk. The avatar is not snapped to a cell and is not teleported.
+
+The requested point is tested with the footprint. If it is blocked, a local search looks for a clear point within 32 world pixels, sampled every 4 pixels, and keeps the closest one. The marker is placed on that resolved point. A point with no clear neighbor in that radius is rejected. If the resolved point cannot be reached from the avatar without crossing a collision, the request is rejected and no partial route is started. Rejection draws the same marker in ink for 450 ms.
+
+When the straight segment is clear for the whole footprint, that segment is the route. Otherwise A* searches the eight neighbor cells. Orthogonal steps cost 1 and diagonal steps cost √2, in cell units. The heuristic is octile distance. A diagonal step is rejected when the swept footprint would cross an obstacle, so a route cannot cut a corner. The open set is a binary heap. Equal costs prefer the lower g, then the lower cell index. The search stops after one visit per cell. The path is then shortened by line of sight, and each remaining segment is tested with the same swept footprint. The last point is the exact resolved coordinate.
+
+`AvatarPresence` follows that route with `integrateAvatar` at `WALK_SPEED`. A step is clamped so it does not pass a point. Only one source moves the avatar: a movement key cancels the route immediately, and releasing the key does not restore it. A new tap replaces the route from the current position. A tap on the avatar cancels it. If the avatar fails to progress for 280 ms, the route is calculated once more from the current position. A second stall cancels the walk and logs the position, the destination, and any overlapping collision object ids. The collision integrator remains the authority, so a route cannot pass through furniture.
+
+The destination marker is a yellow circle with an ink outline, read from `--color-yellow` and `--color-ink`. It sits in world space under the avatar and is removed on arrival, cancellation, direct entry, the return to overview, or scene shutdown. It does not animate. A short hint, “Toque no chão para caminhar.”, is shown until the first accepted destination.
+
+On this development machine, Node built the 256×192 grid from 168 collision rectangles in about 3 ms. A clear straight route did not expand the search. Routes around a Copa table, a Biblioteca shelf, and a Papelão bench expanded roughly 80–270 cells in 1–3 ms. A long route from Biblioteca toward the east side expanded 5,410 cells in about 15 ms. Those figures are algorithm timings, not a measurement on a physical phone.
+
+Known limits: the blocked-point search is a 4 px lattice inside 32 px, so a clear gap thinner than that sample can be missed. The search runs on the main thread. There is no navigation mesh, no route line, and no second collision body.
 
 ### Rooms
 
@@ -60,7 +78,7 @@ The makerspace keeps three separate facts: the indoor or outdoor place under the
 
 Walking into an indoor zone frames that room over 400 ms. The foot must stay in the new place for 200 ms, and a focused room keeps a 24 px margin, so a doorway does not retrigger the camera. Walking into another indoor room frames the new room. Walking outside restores the overview with the same camera move. The avatar is not teleported.
 
-A click or tap in overview, on a room floor or on the plaque whose text matches the room title, enters that room directly. The gesture is ignored when it drags, pinches, or uses more than one finger. The entry checks the room spawn with the existing footprint. An invalid spawn is reported and the avatar stays put. A valid entry clears held keys, fades to the brand purple for 150 ms, places the existing avatar on the spawn, applies its facing, frames the room, and fades back in for 150 ms.
+A click or tap in overview, on a room floor or on the plaque whose text matches the room title, enters that room directly. The gesture is ignored when it drags, pinches, uses more than one finger, or is a right-click. A floor tap that is not an indoor room walks the avatar instead. Inside a framed room, a floor tap walks and does not teleport. Walking across a doorway still uses the membership rules below, and that camera change does not cancel the route. Direct entry, “mapa geral”, Escape, and Enquadrar mapa do cancel it. The entry checks the room spawn with the existing footprint. An invalid spawn is reported and the avatar stays put. A valid entry clears held keys, fades to the brand purple for 150 ms, places the existing avatar on the spawn, applies its facing, frames the room, and fades back in for 150 ms.
 
 Room framing fits the room bounds plus a 24 px margin inside the viewport, leaving room for the top bar and the camera buttons. The map is not stretched. That zoom may pass the overview maximum of four times the fitted zoom. Manual zoom can then go four times beyond the room frame. The room frame does not follow the avatar. A closer manual zoom follows again. The avatar can still walk through doors.
 

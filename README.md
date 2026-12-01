@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-05E — Room Entry & Camera Framing.
+05F — Mobile Tap-to-Move & Pathfinding.
 
 `/` is the instructional entry cover. The cover opens `/avatar/`, and that editor opens `/map/`. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -151,7 +151,7 @@ npm run prepare-map
 
 The development preview is `/map/` under the site base. The viewport fills the browser and the Phaser camera fits the whole map in the center. The space outside the map uses the brand purple token. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
 
-The camera can zoom and pan. The fitted view is the minimum zoom. Manual zoom reaches four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). A framed room may use a closer zoom when its bounds need it, and manual zoom can then go four times past that room frame. Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa. At the fitted zoom the camera stays on the whole map while the avatar walks. Zooming in follows the avatar until the participant pans, pinches, or uses the wheel. Walking again resumes that follow. Enquadrar mapa returns to the overview and leaves the avatar where it is.
+The camera can zoom and pan. The fitted view is the minimum zoom. Manual zoom reaches four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). A framed room may use a closer zoom when its bounds need it, and manual zoom can then go four times past that room frame. Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa. At the fitted zoom the camera stays on the whole map while the avatar walks. Zooming in follows the avatar until the participant pans, pinches, or uses the wheel. Walking again, with the keyboard or toward a new destination, resumes that follow. Enquadrar mapa returns to the overview and leaves the avatar where it is.
 
 The makerspace route is landscape. A portrait viewport shows a rotation notice and blocks the map controls. Returning to landscape removes the notice and keeps the previous camera position and relative zoom when the bounds allow. The entry cover stays usable in both orientations. This landscape rule is for the spatial makerspace, not automatically for future editorial pages.
 
@@ -162,7 +162,7 @@ Limitations:
 - Label glyphs use the `sans-serif` family named in the map. The browser font does not exactly match the Tiled preview raster.
 - The yellow plaque, 2px ink outline, and 3px hard shadow are the preview’s label treatment. Tiled stores the text box and layer color, not the outline or shadow.
 - The avatar draws above floors and furniture. Only the Foreground tile layer can cover it. Furniture that should hide the character needs to live on that layer.
-- Arrow keys and WASD move the avatar. Touch does not walk the avatar. A tap in the overview selects an indoor room.
+- A click or tap on a walkable floor walks the avatar there. In the overview, an indoor room or its plaque still enters that room directly. A drag, pinch, or right-click does not start a walk.
 - The garden stays in the overview. Walking into it does not frame those outdoor zones.
 - Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
 - Portrait and landscape were checked by changing the browser viewport. A physical device has not been rotated for that check.
@@ -184,7 +184,9 @@ The participant editor is `/avatar/` under the site base. It uses the same compo
 
 `/map/` reads that record. A missing or invalid record uses the manifest default. The composed sheet is registered once as a Phaser spritesheet, using the manifest frame size, anchor, and animations. The avatar stands on the Spawn Points object whose `default` property is true. Its feet use the manifest anchor. A 14 by 8 pixel footprint, centered on those feet, blocks against the Collisions rectangles and the world edge. Arrow keys and WASD walk at 96 world pixels per second. Diagonal movement uses the same speed, and horizontal input chooses the facing direction. The walking cycle plays only while the avatar actually moves. Portrait, a blurred window, and a hidden document clear the held keys.
 
-The map opens in overview. Walking into an indoor Room Zones object frames that room. Walking out to the garden or an unclassified area returns to the overview. A click or tap on an indoor floor or its yellow plaque fades through the brand purple, places the avatar on that room’s spawn, and frames the room. “mapa geral”, Escape, and Enquadrar mapa restore the overview without moving the avatar. Returning to the overview while still inside a room does not immediately frame that same room again. The garden zones share the room id `jardim` and stay in the overview. The contract is described in `docs/architecture.md`.
+The map opens in overview. Walking into an indoor Room Zones object frames that room. Walking out to the garden or an unclassified area returns to the overview. In the overview, a click or tap on an indoor floor or its yellow plaque fades through the brand purple, places the avatar on that room’s spawn, and frames the room. Inside a framed room, a click or tap on the floor walks the avatar to that point, including through a doorway. “mapa geral”, Escape, and Enquadrar mapa restore the overview, leave the avatar in place, and cancel a walk that was in progress. Returning to the overview while still inside a room does not immediately frame that same room again. The garden zones share the room id `jardim` and stay in the overview.
+
+A primary click or single-finger tap chooses the destination. The avatar keeps the 96 pixel walking speed and the same footprint collisions. A movement key, a tap on the avatar, portrait orientation, or leaving the page cancels the walk and does not resume it. The contract is described in `docs/architecture.md`.
 
 The technical workbench remains `/avatar-preview/`. It is not linked from the cover, the editor, or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
 

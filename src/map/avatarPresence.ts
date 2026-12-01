@@ -10,9 +10,13 @@ import {
 	spawnConflicts,
 	type CollisionRect,
 } from './avatarMotion';
+import type { NavigationGrid } from './pathfinding';
 
 const MOVEMENT_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'];
 const MAX_DELTA_MS = 100;
+const ARRIVAL_DISTANCE = 0.75;
+const STALL_MS = 280;
+const REJECT_MS = 450;
 
 export type AvatarPose = {
 	x: number;
@@ -58,6 +62,16 @@ export class AvatarPresence {
 	private hadInput = false;
 	private suspended = false;
 	private removed = false;
+	private readonly marker: Phaser.GameObjects.Graphics;
+	private readonly markerFill: number;
+	private readonly markerInk: number;
+	private waypoints: { x: number; y: number }[] = [];
+	private waypointIndex = 0;
+	private destination: { x: number; y: number } | null = null;
+	private stallMs = 0;
+	private retried = false;
+	private rejectTimer: Phaser.Time.TimerEvent | undefined;
+	private routeStarted: (() => void) | undefined;
 
 	constructor(
 		private readonly scene: Phaser.Scene,
@@ -67,6 +81,7 @@ export class AvatarPresence {
 		private readonly worldHeight: number,
 		depth: number,
 		private readonly camera: AvatarFollowCamera,
+		private readonly navigation: NavigationGrid,
 	) {
 		const collisions = readCollisions(mapData);
 
@@ -117,6 +132,10 @@ export class AvatarPresence {
 			avatar.manifest.anchor.y / avatar.manifest.frameHeight,
 		);
 		this.sprite.setDepth(depth);
+		this.markerFill = tokenColor('--color-yellow', 0xfad01d);
+		this.markerInk = tokenColor('--color-ink', 0x0d0e12);
+		this.marker = scene.add.graphics();
+		this.marker.setDepth(depth - 0.25);
 		this.play(false);
 
 		this.orientation = window.matchMedia('(orientation: portrait)');
@@ -130,8 +149,52 @@ export class AvatarPresence {
 		});
 	}
 
+	setRouteStarted(listener: () => void): void {
+		this.routeStarted = listener;
+	}
+
+	hits(x: number, y: number): boolean {
+		return x >= this.sprite.x - 20 && x <= this.sprite.x + 20 && y >= this.sprite.y - 48 && y <= this.sprite.y + 8;
+	}
+
+	hasDestination(): boolean {
+		return this.destination !== null;
+	}
+
+	setDestination(x: number, y: number): void {
+		if (this.removed || this.suspended || !this.sessionActive()) {
+			return;
+		}
+
+		const route = this.navigation.findRoute(this.sprite.x, this.sprite.y, x, y);
+		this.clearRoute();
+
+		if (!route.ok || !route.destination) {
+			this.showMarker(x, y, true);
+			return;
+		}
+
+		if (Math.hypot(route.destination.x - this.sprite.x, route.destination.y - this.sprite.y) <= ARRIVAL_DISTANCE) {
+			return;
+		}
+
+		this.waypoints = route.waypoints;
+		this.waypointIndex = 0;
+		this.destination = route.destination;
+		this.stallMs = 0;
+		this.retried = false;
+		this.showMarker(route.destination.x, route.destination.y, false);
+		this.camera.resumeFollow();
+		this.routeStarted?.();
+	}
+
+	cancelDestination(): void {
+		this.clearRoute();
+	}
+
 	suspend(): void {
 		this.suspended = true;
+		this.clearRoute();
 		this.held.clear();
 		this.hadInput = false;
 		this.moving = false;
@@ -149,6 +212,7 @@ export class AvatarPresence {
 			return;
 		}
 
+		this.clearRoute();
 		this.held.clear();
 		this.hadInput = false;
 		this.facing = facing;
@@ -173,7 +237,11 @@ export class AvatarPresence {
 
 		const active = this.navigationActive();
 
-		if (!active || this.suspended) {
+		if (this.suspended || !this.sessionActive()) {
+			this.held.clear();
+			this.hadInput = false;
+			this.clearRoute();
+		} else if (!active) {
 			this.held.clear();
 			this.hadInput = false;
 		}
@@ -190,24 +258,31 @@ export class AvatarPresence {
 			this.camera.resumeFollow();
 		}
 
+		if (hasInput && this.destination) {
+			this.clearRoute();
+		}
+
 		this.hadInput = hasInput;
-		this.facing = facingFromInput(input.x, input.y, this.facing);
-
 		const seconds = Math.min(Math.max(delta, 0), MAX_DELTA_MS) / 1000;
-		const next = integrateAvatar(
-			this.sprite.x,
-			this.sprite.y,
-			input.x * WALK_SPEED,
-			input.y * WALK_SPEED,
-			seconds,
-			this.obstacles,
-			this.worldWidth,
-			this.worldHeight,
-		);
 
-		this.sprite.setPosition(next.x, next.y);
-		this.moving = next.moved;
-		this.play(next.moved);
+		if (!hasInput && this.destination) {
+			this.followRoute(seconds, delta);
+		} else {
+			this.facing = facingFromInput(input.x, input.y, this.facing);
+			const next = integrateAvatar(
+				this.sprite.x,
+				this.sprite.y,
+				input.x * WALK_SPEED,
+				input.y * WALK_SPEED,
+				seconds,
+				this.obstacles,
+				this.worldWidth,
+				this.worldHeight,
+			);
+			this.sprite.setPosition(next.x, next.y);
+			this.moving = next.moved;
+			this.play(next.moved);
+		}
 
 		if (!portraitViewport() && document.visibilityState === 'visible') {
 			this.camera.follow(this.sprite.x, this.sprite.y, delta);
@@ -220,12 +295,14 @@ export class AvatarPresence {
 		}
 
 		this.removed = true;
+		this.clearRoute();
 		this.held.clear();
 		window.removeEventListener('keydown', this.onKeyDown);
 		window.removeEventListener('keyup', this.onKeyUp);
 		window.removeEventListener('blur', this.clearHeld);
 		document.removeEventListener('visibilitychange', this.onVisibility);
 		this.orientation.removeEventListener('change', this.clearHeld);
+		this.marker.destroy();
 		this.sprite.destroy();
 
 		if (this.scene.textures.exists('participant-avatar')) {
@@ -233,15 +310,12 @@ export class AvatarPresence {
 		}
 	}
 
+	private sessionActive(): boolean {
+		return !this.removed && !portraitViewport() && document.visibilityState === 'visible' && document.hasFocus();
+	}
+
 	private navigationActive(): boolean {
-		return (
-			!this.removed &&
-			!this.suspended &&
-			!portraitViewport() &&
-			document.visibilityState === 'visible' &&
-			document.hasFocus() &&
-			!interactiveFocus()
-		);
+		return this.sessionActive() && !this.suspended && !interactiveFocus();
 	}
 
 	private play(walking: boolean): void {
@@ -268,11 +342,152 @@ export class AvatarPresence {
 	private readonly clearHeld = (): void => {
 		this.held.clear();
 		this.hadInput = false;
+		this.clearRoute();
 	};
+
+	private followRoute(seconds: number, delta: number): void {
+		let timeLeft = seconds;
+		let moved = false;
+
+		for (let guard = 0; timeLeft > 0 && this.waypointIndex < this.waypoints.length && guard < 8; guard += 1) {
+			const target = this.waypoints[this.waypointIndex];
+			const dx = target.x - this.sprite.x;
+			const dy = target.y - this.sprite.y;
+			const distance = Math.hypot(dx, dy);
+
+			if (distance <= ARRIVAL_DISTANCE) {
+				this.waypointIndex += 1;
+				this.stallMs = 0;
+				continue;
+			}
+
+			const duration = Math.min(timeLeft, distance / WALK_SPEED);
+			const next = integrateAvatar(
+				this.sprite.x,
+				this.sprite.y,
+				(dx / distance) * WALK_SPEED,
+				(dy / distance) * WALK_SPEED,
+				duration,
+				this.obstacles,
+				this.worldWidth,
+				this.worldHeight,
+			);
+			const progressed = Math.hypot(next.x - this.sprite.x, next.y - this.sprite.y);
+			this.sprite.setPosition(next.x, next.y);
+			this.facing = facingFromInput(dx, dy, this.facing);
+			moved = moved || progressed > 0.01;
+			timeLeft -= duration;
+
+			if (Math.hypot(target.x - next.x, target.y - next.y) <= ARRIVAL_DISTANCE) {
+				this.waypointIndex += 1;
+				this.stallMs = 0;
+				continue;
+			}
+
+			if (progressed < 0.5) {
+				this.stallMs += delta;
+			} else {
+				this.stallMs = 0;
+			}
+
+			break;
+		}
+
+		if (this.waypointIndex >= this.waypoints.length) {
+			this.clearRoute();
+			this.moving = false;
+			this.play(false);
+			return;
+		}
+
+		if (this.stallMs >= STALL_MS) {
+			this.recoverOrStop();
+		}
+
+		if (!this.destination) {
+			this.moving = false;
+			this.play(false);
+			return;
+		}
+
+		this.moving = moved;
+		this.play(moved);
+	}
+
+	private recoverOrStop(): void {
+		const destination = this.destination;
+
+		if (!this.retried && destination) {
+			this.retried = true;
+			this.stallMs = 0;
+			const route = this.navigation.findRoute(this.sprite.x, this.sprite.y, destination.x, destination.y);
+
+			if (route.ok && route.destination) {
+				this.waypoints = route.waypoints;
+				this.waypointIndex = 0;
+				this.destination = route.destination;
+				return;
+			}
+		}
+
+		const hits = this.navigation.overlapping(this.sprite.x, this.sprite.y);
+		const goal = destination ? `${destination.x}, ${destination.y}` : 'none';
+		console.warn(
+			`Navigation stalled at ${this.sprite.x}, ${this.sprite.y} toward ${goal}.` +
+				(hits.length > 0 ? ` Overlaps ${hits.map((entry) => `${entry.name} (${entry.id})`).join(', ')}.` : ''),
+		);
+		this.clearRoute();
+		this.moving = false;
+		this.play(false);
+	}
+
+	private clearRoute(): void {
+		this.waypoints = [];
+		this.waypointIndex = 0;
+		this.destination = null;
+		this.stallMs = 0;
+		this.retried = false;
+		this.hideMarker();
+	}
+
+	private showMarker(x: number, y: number, rejected: boolean): void {
+		this.rejectTimer?.remove(false);
+		this.rejectTimer = undefined;
+		this.marker.clear();
+		this.marker.fillStyle(rejected ? this.markerInk : this.markerFill, 1);
+		this.marker.fillCircle(x, y, 5);
+		this.marker.lineStyle(2, this.markerInk, 1);
+		this.marker.strokeCircle(x, y, 5);
+		this.marker.setVisible(true);
+
+		if (rejected) {
+			this.rejectTimer = this.scene.time.delayedCall(REJECT_MS, () => {
+				this.hideMarker();
+			});
+		}
+	}
+
+	private hideMarker(): void {
+		this.rejectTimer?.remove(false);
+		this.rejectTimer = undefined;
+		this.marker.clear();
+		this.marker.setVisible(false);
+	}
 
 	private readonly onVisibility = (): void => {
 		if (document.visibilityState !== 'visible') {
 			this.clearHeld();
 		}
 	};
+}
+
+function tokenColor(token: string, fallback: number): number {
+	const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+
+	if (!raw.startsWith('#')) {
+		return fallback;
+	}
+
+	const value = Number.parseInt(raw.slice(1), 16);
+	return Number.isFinite(value) ? value : fallback;
 }

@@ -38,6 +38,7 @@ export type SpatialAvatar = {
 	suspend: () => void;
 	resume: () => void;
 	place: (x: number, y: number, facing: string) => void;
+	cancelDestination: () => void;
 };
 
 type Membership = string | null;
@@ -110,10 +111,16 @@ export class SpatialNavigator {
 		this.enterDirect(room);
 	}
 
+	presentation(): 'overview' | 'room' {
+		return this.mode;
+	}
+
 	showOverview(): void {
 		if (this.locked || this.disposed || portraitViewport()) {
 			return;
 		}
+
+		this.avatar.cancelDestination();
 
 		if (this.mode === 'overview') {
 			this.camera.fitMap();
@@ -144,6 +151,7 @@ export class SpatialNavigator {
 	}
 
 	private enterDirect(room: IndoorRoom): void {
+		this.avatar.cancelDestination();
 		const spawn = this.validSpawn(room);
 
 		if (!spawn) {

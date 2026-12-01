@@ -15,6 +15,7 @@
 	let canZoomOut = $state(false);
 	let roomTitle = $state('');
 	let covered = $state(false);
+	let walkHint = $state(true);
 	let portrait = $state(
 		typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches,
 	);
@@ -121,6 +122,9 @@
 				onSpatialChange: (view) => {
 					roomTitle = view.mode === 'room' ? view.title : '';
 				},
+				onDestination: () => {
+					walkHint = false;
+				},
 				onCover: (apply) => {
 					if (cancelled || coverLocked) {
 						return;
@@ -204,6 +208,9 @@
 	{/if}
 	{#if status}
 		<p class="status">{status}</p>
+	{/if}
+	{#if ready && walkHint && !portrait}
+		<p class="hint">Toque no chão para caminhar.</p>
 	{/if}
 	<div class="controls">
 		<button type="button" aria-label="Aproximar" disabled={!ready || !canZoomIn} onclick={zoomIn}>+</button>
@@ -293,6 +300,24 @@
 		line-height: var(--leading-none);
 		white-space: nowrap;
 		text-overflow: ellipsis;
+		pointer-events: none;
+	}
+
+	.hint {
+		position: fixed;
+		z-index: 2;
+		left: max(var(--space-4), env(safe-area-inset-left));
+		bottom: max(var(--space-4), env(safe-area-inset-bottom));
+		max-width: 16rem;
+		margin: 0;
+		padding: var(--space-2) var(--space-3);
+		color: var(--color-fg-on-highlight);
+		background: var(--color-bg-highlight);
+		border: var(--stroke-button) solid var(--color-border);
+		box-shadow: var(--shadow-hard-sm);
+		font-family: var(--font-body);
+		font-size: var(--text-body-sm);
+		line-height: var(--leading-body);
 		pointer-events: none;
 	}
 

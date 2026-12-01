@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5 — Tap to walk
+
+- Added destination walking from a click or a single-finger tap, around the existing collision rectangles.
+- Kept direct room entry in the overview, and kept keyboard movement as the override.
+
 ## 0.5.4 — Room entry and camera framing
 
 - Framed indoor rooms from the Room Zones layer, including the Copa / Cozinha polygon, while walking.

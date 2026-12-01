@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { ParticipantAvatar } from '../avatar/participant';
 import { AvatarPresence, type AvatarPose } from './avatarPresence';
 import { readCollisions } from './avatarMotion';
+import { createNavigationGrid } from './pathfinding';
 import { readRoomCatalog, roomAtPointer, type RoomBounds, type RoomCatalog } from './rooms';
 import { SpatialNavigator, WALK_TRANSITION_MS, type SpatialView } from './spatialNavigation';
 
@@ -61,6 +62,7 @@ type MapHooks = {
 	onCameraChange: (availability: CameraAvailability) => void;
 	onSpatialChange: (view: SpatialView) => void;
 	onCover: (apply: () => void) => void;
+	onDestination?: () => void;
 };
 
 export type { SpatialView };
@@ -418,7 +420,7 @@ class MapCamera {
 		const select = this.consumeTap(pointer);
 		this.settlePointers();
 
-		if (select && this.mode === 'overview' && !this.anim) {
+		if (select) {
 			this.pointerHooks?.onSelect(select.x, select.y);
 		}
 	};
@@ -645,6 +647,7 @@ class MapCamera {
 
 	private consumeTap(pointer: Phaser.Input.Pointer): { x: number; y: number } | null {
 		const eligible =
+			(pointer.button ?? 0) === 0 &&
 			this.gesture === 'drag' &&
 			this.dragDistance < DRAG_THRESHOLD &&
 			!this.multiTouch &&
@@ -681,11 +684,6 @@ class MapCamera {
 
 	private hover(pointer: Phaser.Input.Pointer): void {
 		if (!this.pointerHooks) {
-			return;
-		}
-
-		if (this.mode !== 'overview') {
-			this.scene.game.canvas.style.cursor = '';
 			return;
 		}
 
@@ -938,6 +936,8 @@ class MakerspaceScene extends Phaser.Scene {
 			this.cameraControl = new MapCamera(this, worldWidth, worldHeight, this.hooks.onCameraChange);
 			this.registerCamera(this.cameraControl);
 			this.cameraControl.start();
+			const collisions = readCollisions(mapData);
+			const navigation = createNavigationGrid(collisions.rects, worldWidth, worldHeight);
 			this.avatar = new AvatarPresence(
 				this,
 				this.participant,
@@ -946,15 +946,48 @@ class MakerspaceScene extends Phaser.Scene {
 				worldHeight,
 				avatarDepth,
 				this.cameraControl,
+				navigation,
 			);
+			this.avatar.setRouteStarted(() => {
+				this.hooks.onDestination?.();
+			});
 			this.registerAvatar(this.avatar);
 			const catalog = this.mountRooms(mapData, worldWidth, worldHeight);
 			this.cameraControl.setPointerHooks({
 				onSelect: (x, y) => {
-					this.spatial?.select(roomAtPointer(catalog, x, y));
+					const avatar = this.avatar;
+					const spatial = this.spatial;
+
+					if (!avatar || !spatial) {
+						return;
+					}
+
+					if (avatar.hasDestination() && avatar.hits(x, y)) {
+						avatar.cancelDestination();
+						return;
+					}
+
+					if (spatial.presentation() === 'overview') {
+						const room = roomAtPointer(catalog, x, y);
+
+						if (room) {
+							avatar.cancelDestination();
+							spatial.select(room);
+							return;
+						}
+					}
+
+					avatar.setDestination(x, y);
 				},
 				onHover: (x, y) => {
-					this.game.canvas.style.cursor = roomAtPointer(catalog, x, y) ? 'pointer' : '';
+					const canvas = this.game.canvas;
+
+					if (this.avatar?.hits(x, y) || (this.spatial?.presentation() === 'overview' && roomAtPointer(catalog, x, y))) {
+						canvas.style.cursor = 'pointer';
+						return;
+					}
+
+					canvas.style.cursor = navigation.blocked(x, y) ? '' : 'crosshair';
 				},
 			});
 			this.events.once('shutdown', () => {
