@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — Avatar customization
+
+- Added the participant avatar editor at `/avatar/`, between the cover and the makerspace.
+- Stored the chosen option identifiers in a versioned session record for the next phase.
+
 ## 0.5.1 — Orientation notice artwork
 
 - Replaced the portrait makerspace notice with the supplied phone, arrow, and avatar animation.

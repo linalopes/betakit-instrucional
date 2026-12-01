@@ -10,9 +10,9 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-05B — Avatar Composition Engine.
+05C — Avatar Customization Interface.
 
-`/` is the instructional entry cover. `/map/` remains the spatial preview. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
+`/` is the instructional entry cover. The cover opens `/avatar/`, and that editor opens `/map/`. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
 ## Technology stack
 
@@ -155,7 +155,7 @@ The camera can zoom and pan. The fitted view is the minimum zoom. The maximum is
 
 The makerspace route is landscape. A portrait viewport shows a rotation notice and blocks the map controls. Returning to landscape removes the notice and keeps the previous camera position and relative zoom when the bounds allow. The entry cover stays usable in both orientations. This landscape rule is for the spatial makerspace, not automatically for future editorial pages.
 
-The cover action is “entrar no makerspace”. The brand and physical product are beta kit. The digital product is um livro instrucional habitável. The virtual environment is the makerspace. A character is an avatar. A learning participant is a participante.
+The cover action is “entrar no makerspace” and opens `/avatar/`. The brand and physical product are beta kit. The digital product is um livro instrucional habitável. The virtual environment is the makerspace. A character is an avatar. A learning participant is a participante.
 
 Limitations:
 
@@ -178,7 +178,9 @@ npm run prepare-avatars
 
 `src/avatar/` composes a configuration from the manifest. It recolours each layer with an exact RGB palette swap, then stacks the layers in manifest order. The walk cycle is four frames at the manifest frame rate, 8 frames per second and a 500 ms loop in this package. Left-facing frames are used as supplied.
 
-The technical workbench is `/avatar-preview/` under the site base. It is not linked from the cover or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
+The participant editor is `/avatar/` under the site base. It uses the same composition functions as the technical workbench. Colour choices come from the palette `ramp.base` values. “Sem cabelo” hides the hair colours and keeps the previous colour. Overalls hide the bottom controls and keep the previous bottom selection. The primary action, “entrar no makerspace”, writes the option identifiers to `sessionStorage` key `betakit.avatar.session.v1` and opens `/map/`. The record is version `1` and contains no image data. The makerspace does not draw that avatar yet. The contract is described in `docs/architecture.md`.
+
+The technical workbench remains `/avatar-preview/`. It is not linked from the cover, the editor, or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
 
 ## Language
 

@@ -16,7 +16,31 @@ The supplied project is `design/tiled/production/`. Phaser 4.2.1 cannot load its
 
 ## Avatar assets
 
-Avatar artwork is supplied in `design/avatars/production/`. The manifest and palette files are the contract for options, layer order, palette ramps, and animation. `scripts/prepare-avatars.mjs` copies the manifest, palette, and referenced spritesheets to `public/avatars/`. `src/avatar/` loads that runtime copy, replaces palette colours by exact RGB match, and composites a transparent spritesheet. The technical route `/avatar-preview/` exercises that engine. It does not place an avatar in the makerspace.
+Avatar artwork is supplied in `design/avatars/production/`. The manifest and palette files are the contract for options, layer order, palette ramps, and animation. `scripts/prepare-avatars.mjs` copies the manifest, palette, and referenced spritesheets to `public/avatars/`. `src/avatar/` loads that runtime copy, replaces palette colours by exact RGB match, and composites a transparent spritesheet. The technical route `/avatar-preview/` exercises that engine. The participant editor is `/avatar/`. It does not place an avatar in the makerspace.
+
+### Avatar session handoff
+
+Phase 05D can read the configuration chosen in `/avatar/`. The editor writes it to `sessionStorage` when the participant activates “entrar no makerspace”. The key is `betakit.avatar.session.v1`.
+
+```json
+{
+  "version": 1,
+  "config": {
+    "skin": "skin-03",
+    "hair": "short",
+    "hairColor": "hair-dark-brown",
+    "top": "tshirt",
+    "topColor": "clothing-purple",
+    "bottom": "trousers",
+    "bottomColor": "bottoms-denim",
+    "shoes": "sneakers",
+    "shoeColor": "ink",
+    "glasses": "none"
+  }
+}
+```
+
+`version` is `1`. `config` contains only the current manifest’s option identifiers, including a bottom selection hidden by overalls and a hair colour hidden by “Sem cabelo”. The record does not contain image data, spritesheets, or canvas contents. `readAvatarSession` checks the version, the category keys, and the palette ramps. A missing or invalid record falls back to `defaultAvatar`. Storage failures are ignored. The editor restores a valid record when the participant returns, and it does not skip itself. The makerspace does not read this record yet.
 
 ## Editorial content
 
@@ -44,7 +68,7 @@ User-facing content is Brazilian Portuguese (`pt-BR`). Source code and technical
 
 | Concern | Status |
 |---|---|
-| Astro application shell | Installed. Static output. `/` is the entry cover. `/map/` is the spatial view. |
+| Astro application shell | Installed. Static output. `/` is the entry cover. `/avatar/` is the customization editor. `/map/` is the spatial view. |
 | Svelte interface | `MapViewer.svelte` mounts the map and the three camera buttons in the browser. |
 | Phaser spatial engine | Phaser 4.2.1 renders the prepared map in `src/map/createMakerspaceGame.ts`. The canvas uses `Scale.RESIZE`. The camera fits, zooms, and pans the world. Touch input is enabled explicitly. It is created only in the browser. |
 | TypeScript | Strict mode, through `astro/tsconfigs/strict`. |
@@ -71,4 +95,4 @@ These are boundaries for later work. Phase 01 does not add packages, modules, or
 
 ## Current boundaries
 
-The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. Avatar composition is available at `/avatar-preview/`. The makerspace does not render an avatar, follow one, or test collisions. There is no content collection, persistence layer, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. Avatar composition is available at `/avatar-preview/` and in the participant editor at `/avatar/`. The editor keeps the chosen options in `sessionStorage` under `betakit.avatar.session.v1`. The makerspace does not render an avatar, follow one, or test collisions. There is no content collection, permanent profile store, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
