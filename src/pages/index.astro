@@ -1,6 +1,9 @@
 ---
 import "../styles/global.css";
 import "../styles/cover.css";
+import { publicUrl } from "../lib/publicUrl";
+
+const mapHref = publicUrl("map/");
 ---
 
 <html lang="pt-BR">
@@ -22,7 +25,7 @@ import "../styles/cover.css";
 			<p class="wordmark">beta kit</p>
 			<h1>um livro instrucional habitável</h1>
 			<p class="tagline">CIRCUITOS PARA CONSTRUIR IDEIAS</p>
-			<a class="enter" href="/map/">
+			<a class="enter" href={mapHref}>
 				entrar no ateliê
 				<span class="pixel-arrow" aria-hidden="true"></span>
 			</a>

@@ -123,7 +123,7 @@ for (const reference of map.tilesets) {
 	});
 	manifestTilesets.push({
 		name: tileset.name,
-		imageUrl: `/maps/tilesets/${imageName}`,
+		imageUrl: `tilesets/${imageName}`,
 		imageFile,
 		imageName,
 	});
@@ -186,7 +186,7 @@ const runtimeName = `${path.basename(maps[0], '.tmj')}.json`;
 await writeFile(path.join(outputDir, runtimeName), JSON.stringify(runtimeMap));
 
 const manifest = {
-	mapUrl: `/maps/${runtimeName}`,
+	mapUrl: runtimeName,
 	backgroundColor: map.backgroundcolor ?? '#EEEADE',
 	width: map.width,
 	height: map.height,

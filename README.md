@@ -10,9 +10,9 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-03 — Entry Cover.
+03A — Deployment and visual continuity.
 
-`/` is the instructional entry cover. `/map/` remains the spatial preview.
+`/` is the instructional entry cover. `/map/` remains the spatial preview. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
 ## Technology stack
 
@@ -67,7 +67,7 @@ npm run prepare-map
 |---|---|
 | `npm install` | Install dependencies from `package-lock.json` |
 | `npm run prepare-map` | Regenerate runtime map assets from the Tiled source |
-| `npm run dev` | Prepare the map, then start the Astro development server |
+| `npm run dev` | Prepare the map, then start the Astro development server at `http://localhost:4321/betakit-instrucional/` |
 | `npm run build` | Prepare the map, then build the static site into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run check` | Run Astro and TypeScript checks |
@@ -117,7 +117,19 @@ betakit-instrucional/
 
 `svelte.config.js` is required by the Astro Svelte integration. `.vscode/` contains the editor settings created by the Astro scaffold.
 
-`src/pages/index.astro` is the instructional entry cover. `/map/` is the spatial preview.
+`src/pages/index.astro` is the instructional entry cover. `/map/` is the spatial preview. Both paths are served under the configured base.
+
+## Deployment
+
+GitHub Actions publishes the static build to GitHub Pages:
+
+[https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/)
+
+The workflow is `.github/workflows/deploy.yml`. It follows the [Astro GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/). It runs on every push to `main` and can be started manually with `workflow_dispatch`. The job installs from `package-lock.json` with `npm ci`, uses the Node.js version in `.nvmrc`, runs `npm run check`, runs `npm run build` (including Tiled map preparation), and deploys `dist/`.
+
+`astro.config.mjs` sets `site` to `https://linalopes.github.io` and `base` to `/betakit-instrucional`. Astro uses that base in local development and in the production build. `src/lib/publicUrl.ts` is the only application helper that prefixes `import.meta.env.BASE_URL`. The generated map manifest keeps URLs relative to `public/maps/manifest.json`, so the same files resolve locally and on GitHub Pages. Vite prefixes the font URLs in `src/styles/typography.css` with the same base. The editable Tiled sources are not rewritten for deployment.
+
+The repository Pages source is GitHub Actions: [Pages settings](https://github.com/linalopes/betakit-instrucional/settings/pages).
 
 ## Tiled map
 
@@ -137,7 +149,7 @@ Phaser 4.2.1 does not load external `.tsj` tilesets. `scripts/prepare-map.mjs` r
 npm run prepare-map
 ```
 
-The development preview is `/map/`. It fits the whole map in the viewport. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
+The development preview is `/map/` under the site base. It fits the whole map in the viewport. The space around the fitted canvas uses the brand purple token. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
 
 Limitations:
 

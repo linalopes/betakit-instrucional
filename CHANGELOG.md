@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — Deployment and map frame
+
+- Published the static site with GitHub Actions to https://linalopes.github.io/betakit-instrucional/.
+- Served local and production URLs from the Astro base path `/betakit-instrucional`.
+- Painted the viewport around the fitted makerspace map with the brand purple token.
+
 ## 0.3.0 — Entry Cover
 
 - Turned `/` into the instructional cover: wordmark, title, tagline, and one action.
