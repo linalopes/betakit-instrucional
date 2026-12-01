@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 — Orientation notice artwork
+
+- Replaced the portrait makerspace notice with the supplied phone, arrow, and avatar animation.
+- Kept the landscape return path and the existing map interaction block.
+
 ## 0.5.0 — Avatar composition engine
 
 - Prepared the supplied avatar sprites for the browser without changing the source artwork.

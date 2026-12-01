@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="bk-orientation" viewBox="0 0 280 240" width="280" height="240" role="img" aria-labelledby="bk-orientation-title">
+  <title id="bk-orientation-title">Gire o dispositivo para a horizontal</title>
+  <style><![CDATA[
+/*
+ * beta kit — orientation notice animation  v1
+ * Production stylesheet for orientation.svg (inline SVG).
+ * Pure CSS; no JS, no libraries. Safari + Chrome (desktop and mobile).
+ *
+ * Geometry: viewBox 0 0 280 240. Rotation centre = (140, 128). All artwork is drawn around (0,0) inside
+ * group translate(140 128), so every rotating group turns around
+ * transform-origin 0 0 = one fixed, stable pivot (optically centred:
+ * the arrow sits above, so the pivot is 12 units above the box centre).
+ */
+
+.bk-orientation {
+	/* brand colours — inherit app tokens when present, fall back to manual V1 hexes */
+	--bk-o-phone: var(--color-yellow, #FAD01D);
+	--bk-o-phone-edge: var(--color-gold, #E8C223);
+	--bk-o-ink: var(--color-ink, #0D0E12);
+	--bk-o-arrow: var(--color-white, #FFFFFF);
+	--bk-o-arrow-flash: var(--color-yellow, #FAD01D);
+	--bk-o-map-garden: var(--color-purple, #6D18FF);
+	--bk-o-map-paper: var(--color-paper, #EEEADE);
+	--bk-o-map-gold: var(--color-yellow, #FAD01D);
+	--bk-o-map-white: var(--color-white, #FFFFFF);
+	--bk-o-map-blue: var(--color-blue, #0254FF);
+
+	/* motion */
+	--bk-o-duration: 3.6s;
+	--bk-o-ease-turn: cubic-bezier(0.65, 0, 0.25, 1);
+	--bk-o-ease-return: cubic-bezier(0.45, 0, 0.55, 1);
+
+	display: block;
+	overflow: visible;
+}
+
+/* ---------- colours ---------- */
+.bk-orientation .bk-phone-body { fill: var(--bk-o-phone); stroke: var(--bk-o-ink); }
+.bk-orientation .bk-phone-edge { fill: var(--bk-o-phone-edge); }
+.bk-orientation .bk-phone-detail,
+.bk-orientation .bk-screen-bg,
+.bk-orientation .bk-shadow-shape,
+.bk-orientation .bk-arrow-shadow,
+.bk-orientation .bk-map-wall { fill: var(--bk-o-ink); }
+.bk-orientation .bk-screen-frame { stroke: var(--bk-o-ink); }
+.bk-orientation .bk-arrow-seg { fill: var(--bk-o-arrow); }
+.bk-orientation .bk-map-garden { fill: var(--bk-o-map-garden); }
+.bk-orientation .bk-map-paper { fill: var(--bk-o-map-paper); }
+.bk-orientation .bk-map-gold,
+.bk-orientation .bk-map-dot { fill: var(--bk-o-map-gold); }
+.bk-orientation .bk-map-white,
+.bk-orientation .bk-avatar-body { fill: var(--bk-o-map-white); }
+.bk-orientation .bk-map-blue { fill: var(--bk-o-map-blue); }
+.bk-orientation .bk-avatar-body { stroke: var(--bk-o-ink); }
+
+/* ---------- rotation (phone + its hard shadow share one keyframe) ---------- */
+.bk-orientation .bk-rotor,
+.bk-orientation .bk-avatar,
+.bk-orientation .bk-arrow {
+	transform-box: view-box;
+	transform-origin: 0 0;
+}
+
+.bk-orientation:not(.is-static) .bk-rotor {
+	animation: bk-o-turn var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-turn {
+	0%,
+	14% {
+		transform: rotate(0deg);
+		animation-timing-function: var(--bk-o-ease-turn);
+	}
+	40%,
+	82% {
+		transform: rotate(90deg);
+		animation-timing-function: var(--bk-o-ease-return);
+	}
+	100% {
+		transform: rotate(0deg);
+	}
+}
+
+/* ---------- arrow: segments light up in sequence while the phone turns ---------- */
+.bk-orientation:not(.is-static) .bk-arrow-seg {
+	animation: bk-o-chase var(--bk-o-duration) infinite both;
+}
+.bk-orientation:not(.is-static) .bk-arrow-seg-1 { animation-delay: 0.0s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-2 { animation-delay: 0.1s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-3 { animation-delay: 0.2s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-4 { animation-delay: 0.3s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-5 { animation-delay: 0.4s; }
+.bk-orientation:not(.is-static) .bk-arrow-head { animation-delay: 0.5s; }
+
+@keyframes bk-o-chase {
+	0%,
+	13%,
+	21%,
+	100% { fill: var(--bk-o-arrow); }
+	14%,
+	19% { fill: var(--bk-o-arrow-flash); }
+}
+
+/* arrow steps back while the phone quietly returns (so it never contradicts the motion) */
+.bk-orientation:not(.is-static) .bk-arrow {
+	animation: bk-o-arrow-rest var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-arrow-rest {
+	0%,
+	80% { opacity: 1; }
+	85%,
+	96% { opacity: 0.25; }
+	100% { opacity: 1; }
+}
+
+/* ---------- tiny avatar walks into the makerspace once it is horizontal ---------- */
+.bk-orientation:not(.is-static) .bk-avatar {
+	animation: bk-o-walk var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-walk {
+	0%,
+	44% { transform: translate(0, 0); animation-timing-function: steps(1, end); }
+	50% { transform: translate(0, -4px); animation-timing-function: steps(1, end); }
+	56% { transform: translate(0, -8px); animation-timing-function: steps(1, end); }
+	62%,
+	84% { transform: translate(0, -12px); animation-timing-function: steps(1, end); }
+	88%,
+	100% { transform: translate(0, 0); }
+}
+
+/* ---------- reduced motion: hold the landscape pose ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.bk-orientation .bk-rotor,
+	.bk-orientation .bk-arrow,
+	.bk-orientation .bk-arrow-seg,
+	.bk-orientation .bk-avatar {
+		animation: none !important;
+	}
+	.bk-orientation .bk-rotor { transform: rotate(90deg); }
+	.bk-orientation .bk-avatar { transform: translate(0, -12px); }
+}
+
+]]></style>
+  <defs>
+    <clipPath id="bk-screen-clip"><path d="M-28 -60 L28 -60 L28 -58 L30 -58 L30 -56 L32 -56 L32 56 L30 56 L30 58 L28 58 L28 60 L-28 60 L-28 58 L-30 58 L-30 56 L-32 56 L-32 -56 L-30 -56 L-30 -58 L-28 -58 Z"/></clipPath>
+  </defs>
+  <g transform="translate(140 128)">
+    <g id="rotation-arrow" class="bk-arrow">
+      <path class="bk-arrow-shadow" fill="#0D0E12" transform="translate(4 4)" d="M-100 -64h8v4h-8zM-100 -60h12v4h-12zM-104 -56h16v4h-16zM-104 -52h12v4h-12zM-108 -48h16v4h-16zM-108 -44h12v4h-12zM-108 -40h12v4h-12zM-112 -36h12v4h-12zM-112 -32h12v4h-12zM-112 -28h12v4h-12zM-112 -24h12v4h-12zM-116 -20h12v4h-12zM-116 -16h12v4h-12zM-116 -12h12v4h-12zM-116 -8h12v4h-12zM-48 -108h8v4h-8zM-56 -104h20v4h-20zM-64 -100h28v4h-28zM-68 -96h24v4h-24zM-72 -92h20v4h-20zM-76 -88h16v4h-16zM-84 -84h20v4h-20zM-84 -80h16v4h-16zM-88 -76h16v4h-16zM-88 -72h12v4h-12zM-84 -68h4v4h-4zM-20 -116h40v4h-40zM-28 -112h60v4h-60zM-28 -108h60v4h-60zM-28 -104h8v4h-8zM20 -104h12v4h-12zM44 -108h4v4h-4zM40 -104h16v4h-16zM40 -100h24v4h-24zM44 -96h24v4h-24zM52 -92h20v4h-20zM60 -88h16v4h-16zM64 -84h20v4h-20zM68 -80h16v4h-16zM72 -76h16v4h-16zM76 -72h16v4h-16zM80 -68h8v4h-8zM96 -60h4v4h-4zM88 -56h16v4h-16zM92 -52h12v4h-12zM92 -48h16v4h-16zM96 -44h12v4h-12zM96 -40h12v4h-12zM100 -36h12v4h-12zM100 -32h12v4h-12zM100 -28h12v4h-12zM100 -24h12v4h-12zM104 -20h12v4h-12zM104 -16h12v4h-12zM104 -12h12v4h-12zM104 -8h12v4h-12zM104 -4h12v4h-12zM88 0h44v4h-44zM92 4h36v4h-36zM96 8h28v4h-28zM100 12h20v4h-20zM104 16h12v4h-12zM108 20h4v4h-4z"/>
+      <path class="bk-arrow-seg bk-arrow-seg-1" fill="#FFFFFF" d="M-100 -64h8v4h-8zM-100 -60h12v4h-12zM-104 -56h16v4h-16zM-104 -52h12v4h-12zM-108 -48h16v4h-16zM-108 -44h12v4h-12zM-108 -40h12v4h-12zM-112 -36h12v4h-12zM-112 -32h12v4h-12zM-112 -28h12v4h-12zM-112 -24h12v4h-12zM-116 -20h12v4h-12zM-116 -16h12v4h-12zM-116 -12h12v4h-12zM-116 -8h12v4h-12z"/><path class="bk-arrow-seg bk-arrow-seg-2" fill="#FFFFFF" d="M-48 -108h8v4h-8zM-56 -104h20v4h-20zM-64 -100h28v4h-28zM-68 -96h24v4h-24zM-72 -92h20v4h-20zM-76 -88h16v4h-16zM-84 -84h20v4h-20zM-84 -80h16v4h-16zM-88 -76h16v4h-16zM-88 -72h12v4h-12zM-84 -68h4v4h-4z"/><path class="bk-arrow-seg bk-arrow-seg-3" fill="#FFFFFF" d="M-20 -116h40v4h-40zM-28 -112h60v4h-60zM-28 -108h60v4h-60zM-28 -104h8v4h-8zM20 -104h12v4h-12z"/><path class="bk-arrow-seg bk-arrow-seg-4" fill="#FFFFFF" d="M44 -108h4v4h-4zM40 -104h16v4h-16zM40 -100h24v4h-24zM44 -96h24v4h-24zM52 -92h20v4h-20zM60 -88h16v4h-16zM64 -84h20v4h-20zM68 -80h16v4h-16zM72 -76h16v4h-16zM76 -72h16v4h-16zM80 -68h8v4h-8z"/><path class="bk-arrow-seg bk-arrow-seg-5" fill="#FFFFFF" d="M96 -60h4v4h-4zM88 -56h16v4h-16zM92 -52h12v4h-12zM92 -48h16v4h-16zM96 -44h12v4h-12zM96 -40h12v4h-12zM100 -36h12v4h-12zM100 -32h12v4h-12zM100 -28h12v4h-12zM100 -24h12v4h-12zM104 -20h12v4h-12zM104 -16h12v4h-12zM104 -12h12v4h-12zM104 -8h12v4h-12zM104 -4h12v4h-12z"/>
+      <path class="bk-arrow-seg bk-arrow-head" fill="#FFFFFF" d="M88 0h44v4h-44zM92 4h36v4h-36zM96 8h28v4h-28zM100 12h20v4h-20zM104 16h12v4h-12zM108 20h4v4h-4z"/>
+    </g>
+    <g id="shadow" class="bk-shadow" transform="translate(6 6)">
+      <g class="bk-rotor">
+        <path class="bk-shadow-shape" fill="#0D0E12" d="M-36 -76 L36 -76 L36 -72 L40 -72 L40 -68 L44 -68 L44 68 L40 68 L40 72 L36 72 L36 76 L-36 76 L-36 72 L-40 72 L-40 68 L-44 68 L-44 -68 L-40 -68 L-40 -72 L-36 -72 Z"/>
+      </g>
+    </g>
+    <g id="phone" class="bk-phone">
+      <g class="bk-rotor">
+        <path class="bk-phone-body" fill="#FAD01D" stroke="#0D0E12" stroke-width="4" stroke-linejoin="miter" d="M-36 -76 L36 -76 L36 -72 L40 -72 L40 -68 L44 -68 L44 68 L40 68 L40 72 L36 72 L36 76 L-36 76 L-36 72 L-40 72 L-40 68 L-44 68 L-44 -68 L-40 -68 L-40 -72 L-36 -72 Z"/>
+        <rect class="bk-phone-detail" fill="#0D0E12" x="-10" y="-71" width="20" height="4"/>
+        <rect class="bk-phone-detail" fill="#0D0E12" x="-6" y="66" width="12" height="4"/>
+        <rect class="bk-phone-edge" fill="#E8C223" x="42" y="-40" width="4" height="22"/>
+        <g id="screen" class="bk-screen">
+          <path class="bk-screen-bg" fill="#0D0E12" d="M-28 -60 L28 -60 L28 -58 L30 -58 L30 -56 L32 -56 L32 56 L30 56 L30 58 L28 58 L28 60 L-28 60 L-28 58 L-30 58 L-30 56 L-32 56 L-32 -56 L-30 -56 L-30 -58 L-28 -58 Z"/>
+          <g id="screen-content" class="bk-screen-content" clip-path="url(#bk-screen-clip)">
+            <g transform="rotate(-90)">
+              <path class="bk-map-garden" fill="#6D18FF" d="M-60 -32h120v4h-120zM-60 -28h8v4h-8zM52 -28h4v4h-4zM-56 -24h4v4h-4zM52 -24h8v4h-8zM-60 -20h8v4h-8zM52 -20h8v4h-8zM-60 -16h8v4h-8zM52 -16h8v4h-8zM-60 -12h8v4h-8zM52 -12h8v4h-8zM-60 -8h8v4h-8zM56 -8h4v4h-4zM-60 -4h8v4h-8zM52 -4h8v4h-8zM-60 0h8v4h-8zM52 0h8v4h-8zM-60 4h4v4h-4zM52 4h8v4h-8zM-60 8h8v4h-8zM52 8h8v4h-8zM-60 12h8v4h-8zM52 12h8v4h-8zM-60 16h8v4h-8zM52 16h4v4h-4zM-60 20h8v4h-8zM52 20h8v4h-8zM-56 24h4v4h-4zM52 24h8v4h-8zM-60 28h20v4h-20zM-36 28h24v4h-24zM-4 28h32v4h-32zM32 28h20v4h-20zM56 28h4v4h-4z"/><path class="bk-map-wall" fill="#0D0E12" d="M-52 -28h104v4h-104zM-52 -24h4v4h-4zM-20 -24h4v4h-4zM0 -24h4v4h-4zM48 -24h4v4h-4zM-52 -20h4v4h-4zM-20 -20h4v4h-4zM0 -20h4v4h-4zM48 -20h4v4h-4zM-52 -16h4v4h-4zM-20 -16h4v4h-4zM0 -16h4v4h-4zM48 -16h4v4h-4zM-52 -12h4v4h-4zM-20 -12h4v4h-4zM0 -12h4v4h-4zM48 -12h4v4h-4zM-52 -8h4v4h-4zM-20 -8h4v4h-4zM0 -8h4v4h-4zM48 -8h4v4h-4zM-52 -4h16v4h-16zM-32 -4h20v4h-20zM-8 -4h24v4h-24zM20 -4h32v4h-32zM-52 0h4v4h-4zM-28 0h4v4h-4zM4 0h4v4h-4zM48 0h4v4h-4zM-52 4h4v4h-4zM48 4h4v4h-4zM-52 8h4v4h-4zM-28 8h4v4h-4zM4 8h4v4h-4zM48 8h4v4h-4zM-52 12h28v4h-28zM4 12h48v4h-48zM-52 16h4v4h-4zM48 16h4v4h-4zM-52 20h4v4h-4zM-28 20h4v4h-4zM4 20h4v4h-4zM48 20h4v4h-4zM-52 24h40v4h-40zM-4 24h56v4h-56z"/><path class="bk-map-paper" fill="#EEEADE" d="M-48 -24h28v4h-28zM-48 -20h28v4h-28zM-48 -16h28v4h-28zM-48 -12h28v4h-28zM-48 -8h28v4h-28zM-36 -4h4v4h-4zM-12 -4h4v4h-4zM-20 0h8v4h-8zM-4 0h8v4h-8zM-20 4h8v4h-8zM-4 4h8v4h-8zM-24 8h4v4h-4zM-12 8h8v4h-8zM-24 12h4v4h-4zM-12 12h8v4h-8zM-20 16h8v4h-8zM-4 16h8v4h-8zM-20 20h8v4h-8zM-4 20h8v4h-8zM-12 24h8v4h-8zM-12 28h8v4h-8z"/><path class="bk-map-gold" fill="#FAD01D" d="M-16 -24h16v4h-16zM-16 -20h16v4h-16zM-16 -16h16v4h-16zM-16 -12h16v4h-16zM-16 -8h16v4h-16zM-24 0h4v4h-4zM-12 0h8v4h-8zM-28 4h8v4h-8zM-12 4h8v4h-8zM4 4h4v4h-4zM-20 8h8v4h-8zM-4 8h8v4h-8zM-20 12h8v4h-8zM-4 12h8v4h-8zM-48 16h28v4h-28zM-12 16h8v4h-8zM4 16h4v4h-4zM-48 20h20v4h-20zM-24 20h4v4h-4zM-12 20h8v4h-8z"/><path class="bk-map-white" fill="#FFFFFF" d="M4 -24h44v4h-44zM4 -20h44v4h-44zM4 -16h44v4h-44zM4 -12h44v4h-44zM4 -8h44v4h-44zM16 -4h4v4h-4zM8 0h40v4h-40zM8 4h40v4h-40zM8 8h40v4h-40z"/><path class="bk-map-blue" fill="#0254FF" d="M-48 0h20v4h-20zM-48 4h20v4h-20zM-48 8h20v4h-20zM8 16h40v4h-40zM8 20h40v4h-40z"/><path class="bk-map-dot" fill="#FAD01D" d="M56 -28h4v4h-4zM-60 -24h4v4h-4zM52 -8h4v4h-4zM-56 4h4v4h-4zM56 16h4v4h-4zM-60 24h4v4h-4zM-40 28h4v4h-4zM28 28h4v4h-4zM52 28h4v4h-4z"/>
+              <g class="bk-avatar"><rect class="bk-avatar-body" fill="#FFFFFF" stroke="#0D0E12" stroke-width="1.5" x="-10" y="27" width="6" height="6"/></g>
+            </g>
+          </g>
+          <path class="bk-screen-frame" fill="none" stroke="#0D0E12" stroke-width="3" d="M-28 -60 L28 -60 L28 -58 L30 -58 L30 -56 L32 -56 L32 56 L30 56 L30 58 L28 58 L28 60 L-28 60 L-28 58 L-30 58 L-30 56 L-32 56 L-32 -56 L-30 -56 L-30 -58 L-28 -58 Z"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

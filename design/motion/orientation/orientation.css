@@ -1,0 +1,140 @@
+/*
+ * beta kit — orientation notice animation  v1
+ * Production stylesheet for orientation.svg (inline SVG).
+ * Pure CSS; no JS, no libraries. Safari + Chrome (desktop and mobile).
+ *
+ * Geometry: viewBox 0 0 280 240. Rotation centre = (140, 128). All artwork is drawn around (0,0) inside
+ * group translate(140 128), so every rotating group turns around
+ * transform-origin 0 0 = one fixed, stable pivot (optically centred:
+ * the arrow sits above, so the pivot is 12 units above the box centre).
+ */
+
+.bk-orientation {
+	/* brand colours — inherit app tokens when present, fall back to manual V1 hexes */
+	--bk-o-phone: var(--color-yellow, #FAD01D);
+	--bk-o-phone-edge: var(--color-gold, #E8C223);
+	--bk-o-ink: var(--color-ink, #0D0E12);
+	--bk-o-arrow: var(--color-white, #FFFFFF);
+	--bk-o-arrow-flash: var(--color-yellow, #FAD01D);
+	--bk-o-map-garden: var(--color-purple, #6D18FF);
+	--bk-o-map-paper: var(--color-paper, #EEEADE);
+	--bk-o-map-gold: var(--color-yellow, #FAD01D);
+	--bk-o-map-white: var(--color-white, #FFFFFF);
+	--bk-o-map-blue: var(--color-blue, #0254FF);
+
+	/* motion */
+	--bk-o-duration: 3.6s;
+	--bk-o-ease-turn: cubic-bezier(0.65, 0, 0.25, 1);
+	--bk-o-ease-return: cubic-bezier(0.45, 0, 0.55, 1);
+
+	display: block;
+	overflow: visible;
+}
+
+/* ---------- colours ---------- */
+.bk-orientation .bk-phone-body { fill: var(--bk-o-phone); stroke: var(--bk-o-ink); }
+.bk-orientation .bk-phone-edge { fill: var(--bk-o-phone-edge); }
+.bk-orientation .bk-phone-detail,
+.bk-orientation .bk-screen-bg,
+.bk-orientation .bk-shadow-shape,
+.bk-orientation .bk-arrow-shadow,
+.bk-orientation .bk-map-wall { fill: var(--bk-o-ink); }
+.bk-orientation .bk-screen-frame { stroke: var(--bk-o-ink); }
+.bk-orientation .bk-arrow-seg { fill: var(--bk-o-arrow); }
+.bk-orientation .bk-map-garden { fill: var(--bk-o-map-garden); }
+.bk-orientation .bk-map-paper { fill: var(--bk-o-map-paper); }
+.bk-orientation .bk-map-gold,
+.bk-orientation .bk-map-dot { fill: var(--bk-o-map-gold); }
+.bk-orientation .bk-map-white,
+.bk-orientation .bk-avatar-body { fill: var(--bk-o-map-white); }
+.bk-orientation .bk-map-blue { fill: var(--bk-o-map-blue); }
+.bk-orientation .bk-avatar-body { stroke: var(--bk-o-ink); }
+
+/* ---------- rotation (phone + its hard shadow share one keyframe) ---------- */
+.bk-orientation .bk-rotor,
+.bk-orientation .bk-avatar,
+.bk-orientation .bk-arrow {
+	transform-box: view-box;
+	transform-origin: 0 0;
+}
+
+.bk-orientation:not(.is-static) .bk-rotor {
+	animation: bk-o-turn var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-turn {
+	0%,
+	14% {
+		transform: rotate(0deg);
+		animation-timing-function: var(--bk-o-ease-turn);
+	}
+	40%,
+	82% {
+		transform: rotate(90deg);
+		animation-timing-function: var(--bk-o-ease-return);
+	}
+	100% {
+		transform: rotate(0deg);
+	}
+}
+
+/* ---------- arrow: segments light up in sequence while the phone turns ---------- */
+.bk-orientation:not(.is-static) .bk-arrow-seg {
+	animation: bk-o-chase var(--bk-o-duration) infinite both;
+}
+.bk-orientation:not(.is-static) .bk-arrow-seg-1 { animation-delay: 0.0s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-2 { animation-delay: 0.1s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-3 { animation-delay: 0.2s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-4 { animation-delay: 0.3s; }
+.bk-orientation:not(.is-static) .bk-arrow-seg-5 { animation-delay: 0.4s; }
+.bk-orientation:not(.is-static) .bk-arrow-head { animation-delay: 0.5s; }
+
+@keyframes bk-o-chase {
+	0%,
+	13%,
+	21%,
+	100% { fill: var(--bk-o-arrow); }
+	14%,
+	19% { fill: var(--bk-o-arrow-flash); }
+}
+
+/* arrow steps back while the phone quietly returns (so it never contradicts the motion) */
+.bk-orientation:not(.is-static) .bk-arrow {
+	animation: bk-o-arrow-rest var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-arrow-rest {
+	0%,
+	80% { opacity: 1; }
+	85%,
+	96% { opacity: 0.25; }
+	100% { opacity: 1; }
+}
+
+/* ---------- tiny avatar walks into the makerspace once it is horizontal ---------- */
+.bk-orientation:not(.is-static) .bk-avatar {
+	animation: bk-o-walk var(--bk-o-duration) infinite both;
+}
+
+@keyframes bk-o-walk {
+	0%,
+	44% { transform: translate(0, 0); animation-timing-function: steps(1, end); }
+	50% { transform: translate(0, -4px); animation-timing-function: steps(1, end); }
+	56% { transform: translate(0, -8px); animation-timing-function: steps(1, end); }
+	62%,
+	84% { transform: translate(0, -12px); animation-timing-function: steps(1, end); }
+	88%,
+	100% { transform: translate(0, 0); }
+}
+
+/* ---------- reduced motion: hold the landscape pose ---------- */
+@media (prefers-reduced-motion: reduce) {
+	.bk-orientation .bk-rotor,
+	.bk-orientation .bk-arrow,
+	.bk-orientation .bk-arrow-seg,
+	.bk-orientation .bk-avatar {
+		animation: none !important;
+	}
+	.bk-orientation .bk-rotor { transform: rotate(90deg); }
+	.bk-orientation .bk-avatar { transform: translate(0, -12px); }
+}
