@@ -1,0 +1,23 @@
+---
+import "../../styles/global.css";
+import AvatarPreview from "../../components/AvatarPreview.svelte";
+---
+
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>beta kit — prévia do avatar</title>
+	</head>
+	<body>
+		<AvatarPreview client:only="svelte" />
+	</body>
+</html>
+
+<style is:global>
+	html,
+	body {
+		margin: 0;
+		background: var(--color-bg-editorial);
+	}
+</style>

@@ -14,6 +14,10 @@ Official Tiled documentation: https://doc.mapeditor.org/en/stable/
 
 The supplied project is `design/tiled/production/`. Phaser 4.2.1 cannot load its external `.tsj` tilesets. `scripts/prepare-map.mjs` embeds those tilesets into `public/maps/` at development and build time. It does not modify the Tiled sources. `npm run prepare-map` regenerates the runtime files after a Tiled edit.
 
+## Avatar assets
+
+Avatar artwork is supplied in `design/avatars/production/`. The manifest and palette files are the contract for options, layer order, palette ramps, and animation. `scripts/prepare-avatars.mjs` copies the manifest, palette, and referenced spritesheets to `public/avatars/`. `src/avatar/` loads that runtime copy, replaces palette colours by exact RGB match, and composites a transparent spritesheet. The technical route `/avatar-preview/` exercises that engine. It does not place an avatar in the makerspace.
+
 ## Editorial content
 
 Educational content will be authored primarily in Markdown. Content production stays independent of application programming and spatial design. Astro Content Collections will be introduced when the editorial architecture is implemented. They are not installed now.
@@ -45,6 +49,7 @@ User-facing content is Brazilian Portuguese (`pt-BR`). Source code and technical
 | Phaser spatial engine | Phaser 4.2.1 renders the prepared map in `src/map/createMakerspaceGame.ts`. The canvas uses `Scale.RESIZE`. The camera fits, zooms, and pans the world. Touch input is enabled explicitly. It is created only in the browser. |
 | TypeScript | Strict mode, through `astro/tsconfigs/strict`. |
 | Tiled spatial assets | Source in `design/tiled/production/`. Runtime copy in generated `public/maps/`. |
+| Avatar assets | Source in `design/avatars/production/`. Runtime copy in generated `public/avatars/`. Composition in `src/avatar/`. |
 | Brand tokens | `src/styles/tokens.css`, `typography.css`, and `global.css`. The space outside the map uses the brand purple token. |
 
 Astro configuration lives in `astro.config.mjs`. Svelte preprocessing lives in `svelte.config.js`.
@@ -66,4 +71,4 @@ These are boundaries for later work. Phase 01 does not add packages, modules, or
 
 ## Current boundaries
 
-The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. There is no avatar, camera follow, collision system, content collection, persistence layer, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. Avatar composition is available at `/avatar-preview/`. The makerspace does not render an avatar, follow one, or test collisions. There is no content collection, persistence layer, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.

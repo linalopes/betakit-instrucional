@@ -7,6 +7,9 @@ dist/
 # generated Tiled runtime assets
 public/maps/
 
+# generated avatar runtime assets
+public/avatars/
+
 # astro generated caches
 .astro/
 

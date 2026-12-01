@@ -1,0 +1,601 @@
+{
+  "schemaVersion": "1.0",
+  "assetVersion": "1.0.0",
+  "name": "beta kit — modular pixel art avatars",
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "sheetWidth": 160,
+  "sheetHeight": 192,
+  "columns": 5,
+  "rows": 4,
+  "frameCount": 20,
+  "anchor": {
+    "x": 16,
+    "y": 44,
+    "space": "frame-local pixels",
+    "meaning": "ground contact between the feet; set sprite origin to (16/32, 44/48)",
+    "originNormalized": {
+      "x": 0.5,
+      "y": 0.9166666666666666
+    }
+  },
+  "directionOrder": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "frameOrder": [
+    "idle",
+    "walk1",
+    "walk2",
+    "walk3",
+    "walk4"
+  ],
+  "animations": {
+    "frames": {
+      "down": {
+        "idle": 0,
+        "walk": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "left": {
+        "idle": 5,
+        "walk": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "right": {
+        "idle": 10,
+        "walk": [
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "up": {
+        "idle": 15,
+        "walk": [
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    },
+    "definitions": {
+      "idle-down": {
+        "frames": [
+          0
+        ],
+        "frameRate": 1,
+        "repeat": 0
+      },
+      "idle-left": {
+        "frames": [
+          5
+        ],
+        "frameRate": 1,
+        "repeat": 0
+      },
+      "idle-right": {
+        "frames": [
+          10
+        ],
+        "frameRate": 1,
+        "repeat": 0
+      },
+      "idle-up": {
+        "frames": [
+          15
+        ],
+        "frameRate": 1,
+        "repeat": 0
+      },
+      "walk-down": {
+        "frames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "frameRate": 8,
+        "repeat": -1,
+        "cycleMs": 500
+      },
+      "walk-left": {
+        "frames": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "frameRate": 8,
+        "repeat": -1,
+        "cycleMs": 500
+      },
+      "walk-right": {
+        "frames": [
+          11,
+          12,
+          13,
+          14
+        ],
+        "frameRate": 8,
+        "repeat": -1,
+        "cycleMs": 500
+      },
+      "walk-up": {
+        "frames": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "frameRate": 8,
+        "repeat": -1,
+        "cycleMs": 500
+      }
+    },
+    "notes": "left frames are an exact horizontal mirror of right frames (already baked into the sheets; do not flip at runtime)."
+  },
+  "layers": [
+    {
+      "id": "hair-back",
+      "order": 1,
+      "styleCategory": "hair",
+      "paletteGroup": "hair",
+      "colorFrom": "hairColor",
+      "note": "Hair mass that sits behind the body (long, braids). Empty frames where not needed."
+    },
+    {
+      "id": "body",
+      "order": 2,
+      "fixedAsset": "sprites/body/base.png",
+      "paletteGroup": "skin",
+      "colorFrom": "skin",
+      "note": "Universal base body incl. eyes. Never hidden."
+    },
+    {
+      "id": "bottom",
+      "order": 3,
+      "styleCategory": "bottom",
+      "paletteGroup": "bottoms",
+      "colorFrom": "bottomColor"
+    },
+    {
+      "id": "shoes",
+      "order": 4,
+      "styleCategory": "shoes",
+      "paletteGroup": "shoes",
+      "colorFrom": "shoeColor"
+    },
+    {
+      "id": "top",
+      "order": 5,
+      "styleCategory": "top",
+      "paletteGroup": "clothing",
+      "colorFrom": "topColor",
+      "note": "Includes garment overlays (overall bib/straps/legs, apron) in the same sheet."
+    },
+    {
+      "id": "hair-front",
+      "order": 6,
+      "styleCategory": "hair",
+      "paletteGroup": "hair",
+      "colorFrom": "hairColor"
+    },
+    {
+      "id": "glasses",
+      "order": 7,
+      "styleCategory": "glasses",
+      "paletteGroup": null,
+      "colorFrom": null
+    }
+  ],
+  "categories": {
+    "skin": {
+      "kind": "palette",
+      "paletteGroup": "skin",
+      "options": [
+        {
+          "id": "skin-01",
+          "label": "skin-01",
+          "paletteOption": "skin-01"
+        },
+        {
+          "id": "skin-02",
+          "label": "skin-02",
+          "paletteOption": "skin-02"
+        },
+        {
+          "id": "skin-03",
+          "label": "skin-03",
+          "paletteOption": "skin-03"
+        },
+        {
+          "id": "skin-04",
+          "label": "skin-04",
+          "paletteOption": "skin-04"
+        },
+        {
+          "id": "skin-05",
+          "label": "skin-05",
+          "paletteOption": "skin-05"
+        },
+        {
+          "id": "skin-06",
+          "label": "skin-06",
+          "paletteOption": "skin-06"
+        }
+      ],
+      "label": "Skin tone"
+    },
+    "hair": {
+      "kind": "style",
+      "options": [
+        {
+          "id": "short",
+          "label": "Short",
+          "assets": {
+            "hair-front": "sprites/hair/short.png"
+          }
+        },
+        {
+          "id": "side-part",
+          "label": "Side part",
+          "assets": {
+            "hair-front": "sprites/hair/side-part.png"
+          }
+        },
+        {
+          "id": "curly",
+          "label": "Curly",
+          "assets": {
+            "hair-front": "sprites/hair/curly.png"
+          }
+        },
+        {
+          "id": "afro",
+          "label": "Afro",
+          "assets": {
+            "hair-front": "sprites/hair/afro.png"
+          }
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "assets": {
+            "hair-back": "sprites/hair/long-back.png",
+            "hair-front": "sprites/hair/long-front.png"
+          }
+        },
+        {
+          "id": "bun",
+          "label": "Bun",
+          "assets": {
+            "hair-front": "sprites/hair/bun.png"
+          }
+        },
+        {
+          "id": "braids",
+          "label": "Braids",
+          "assets": {
+            "hair-back": "sprites/hair/braids-back.png",
+            "hair-front": "sprites/hair/braids-front.png"
+          }
+        },
+        {
+          "id": "bald",
+          "label": "Bald",
+          "assets": {},
+          "noImage": true
+        }
+      ],
+      "label": "Hair style"
+    },
+    "hairColor": {
+      "kind": "palette",
+      "paletteGroup": "hair",
+      "options": [
+        {
+          "id": "hair-black",
+          "label": "hair-black",
+          "paletteOption": "hair-black"
+        },
+        {
+          "id": "hair-dark-brown",
+          "label": "hair-dark-brown",
+          "paletteOption": "hair-dark-brown"
+        },
+        {
+          "id": "hair-brown",
+          "label": "hair-brown",
+          "paletteOption": "hair-brown"
+        },
+        {
+          "id": "hair-blonde",
+          "label": "hair-blonde",
+          "paletteOption": "hair-blonde"
+        },
+        {
+          "id": "hair-ginger",
+          "label": "hair-ginger",
+          "paletteOption": "hair-ginger"
+        },
+        {
+          "id": "hair-gray",
+          "label": "hair-gray",
+          "paletteOption": "hair-gray"
+        }
+      ],
+      "label": "Hair colour"
+    },
+    "top": {
+      "kind": "style",
+      "options": [
+        {
+          "id": "tshirt",
+          "label": "T-shirt",
+          "assets": {
+            "top": "sprites/tops/tshirt.png"
+          }
+        },
+        {
+          "id": "shirt",
+          "label": "Shirt",
+          "assets": {
+            "top": "sprites/tops/shirt.png"
+          }
+        },
+        {
+          "id": "overalls",
+          "label": "Overalls",
+          "assets": {
+            "top": "sprites/tops/overalls.png"
+          },
+          "hidesLayers": [
+            "bottom"
+          ],
+          "colorRegions": {
+            "topColor": "overalls fabric (bib, straps, legs)",
+            "fixed": "neutral tee underneath (fixedColors tee-*), gold buttons"
+          }
+        },
+        {
+          "id": "apron",
+          "label": "Workshop apron",
+          "assets": {
+            "top": "sprites/tops/apron.png"
+          },
+          "colorRegions": {
+            "topColor": "t-shirt worn under the apron",
+            "fixed": "apron canvas (fixedColors apron-*, base #BFA27B)"
+          }
+        }
+      ],
+      "label": "Top"
+    },
+    "topColor": {
+      "kind": "palette",
+      "paletteGroup": "clothing",
+      "options": [
+        {
+          "id": "clothing-purple",
+          "label": "clothing-purple",
+          "paletteOption": "clothing-purple"
+        },
+        {
+          "id": "clothing-blue",
+          "label": "clothing-blue",
+          "paletteOption": "clothing-blue"
+        },
+        {
+          "id": "clothing-yellow",
+          "label": "clothing-yellow",
+          "paletteOption": "clothing-yellow"
+        },
+        {
+          "id": "clothing-paper",
+          "label": "clothing-paper",
+          "paletteOption": "clothing-paper"
+        },
+        {
+          "id": "clothing-white",
+          "label": "clothing-white",
+          "paletteOption": "clothing-white"
+        },
+        {
+          "id": "clothing-gray",
+          "label": "clothing-gray",
+          "paletteOption": "clothing-gray"
+        },
+        {
+          "id": "clothing-ink",
+          "label": "clothing-ink",
+          "paletteOption": "clothing-ink"
+        },
+        {
+          "id": "clothing-green",
+          "label": "clothing-green",
+          "paletteOption": "clothing-green"
+        }
+      ],
+      "label": "Top colour"
+    },
+    "bottom": {
+      "kind": "style",
+      "options": [
+        {
+          "id": "trousers",
+          "label": "Trousers",
+          "assets": {
+            "bottom": "sprites/bottoms/trousers.png"
+          }
+        },
+        {
+          "id": "shorts",
+          "label": "Shorts",
+          "assets": {
+            "bottom": "sprites/bottoms/shorts.png"
+          }
+        },
+        {
+          "id": "skirt",
+          "label": "Skirt",
+          "assets": {
+            "bottom": "sprites/bottoms/skirt.png"
+          }
+        }
+      ],
+      "label": "Bottom"
+    },
+    "bottomColor": {
+      "kind": "palette",
+      "paletteGroup": "bottoms",
+      "options": [
+        {
+          "id": "bottoms-denim",
+          "label": "bottoms-denim",
+          "paletteOption": "bottoms-denim"
+        },
+        {
+          "id": "bottoms-ink",
+          "label": "bottoms-ink",
+          "paletteOption": "bottoms-ink"
+        },
+        {
+          "id": "bottoms-khaki",
+          "label": "bottoms-khaki",
+          "paletteOption": "bottoms-khaki"
+        },
+        {
+          "id": "bottoms-sage",
+          "label": "bottoms-sage",
+          "paletteOption": "bottoms-sage"
+        },
+        {
+          "id": "bottoms-gray",
+          "label": "bottoms-gray",
+          "paletteOption": "bottoms-gray"
+        },
+        {
+          "id": "bottoms-paper",
+          "label": "bottoms-paper",
+          "paletteOption": "bottoms-paper"
+        }
+      ],
+      "label": "Bottom colour"
+    },
+    "shoes": {
+      "kind": "style",
+      "options": [
+        {
+          "id": "sneakers",
+          "label": "Sneakers",
+          "assets": {
+            "shoes": "sprites/shoes/sneakers.png"
+          }
+        },
+        {
+          "id": "boots",
+          "label": "Work boots",
+          "assets": {
+            "shoes": "sprites/shoes/boots.png"
+          }
+        }
+      ],
+      "label": "Shoes"
+    },
+    "shoeColor": {
+      "kind": "palette",
+      "paletteGroup": "shoes",
+      "options": [
+        {
+          "id": "ink",
+          "label": "ink",
+          "paletteOption": "ink"
+        },
+        {
+          "id": "paper",
+          "label": "paper",
+          "paletteOption": "paper"
+        },
+        {
+          "id": "brown",
+          "label": "brown",
+          "paletteOption": "brown"
+        }
+      ],
+      "label": "Shoe colour"
+    },
+    "glasses": {
+      "kind": "toggle",
+      "options": [
+        {
+          "id": "none",
+          "label": "No glasses",
+          "assets": {},
+          "noImage": true
+        },
+        {
+          "id": "glasses",
+          "label": "Glasses",
+          "assets": {
+            "glasses": "sprites/accessories/glasses.png"
+          }
+        }
+      ],
+      "label": "Glasses"
+    }
+  },
+  "paletteFile": "palette.json",
+  "compositionRules": {
+    "layerOrder": [
+      "hair-back",
+      "body",
+      "bottom",
+      "shoes",
+      "top",
+      "hair-front",
+      "glasses"
+    ],
+    "hidesBottom": [
+      "overalls"
+    ],
+    "rules": [
+      "Draw layers in layerOrder, every layer using the same frame index and the same anchor.",
+      "A layer is skipped when the selected option has no asset for it (e.g. hair 'bald', glasses 'none', hair-back for short styles).",
+      "top = overalls: do not draw the bottom layer, but keep the bottom and bottomColor selections in the saved config.",
+      "top = overalls: topColor recolours the overall fabric; the tee underneath is a fixed neutral (#DAD5C9).",
+      "top = apron: the apron canvas is fixed (#BFA27B); topColor recolours the t-shirt under it; bottom and shoes stay visible.",
+      "Shoes are always drawn (no barefoot option). Overall legs stop above the shoe.",
+      "No per-direction or per-frame order exceptions are needed: occlusion is baked into the sheets (e.g. in the 'up' direction long hair and braids are in hair-front because they fall over the back; arms are pre-cut out of bottoms/tops where the hand passes in front).",
+      "Recolour each layer only with its own paletteGroup (see palette.json), single pass, exact RGB match."
+    ],
+    "unusedSuggestedLayers": {
+      "garment-overlay": "merged into 'top' — overalls/apron details are pre-occluded around the arms",
+      "hands-front": "not needed — clothing sheets already leave hand pixels uncovered"
+    }
+  },
+  "defaultAvatar": {
+    "skin": "skin-03",
+    "hair": "short",
+    "hairColor": "hair-dark-brown",
+    "top": "tshirt",
+    "topColor": "clothing-purple",
+    "bottom": "trousers",
+    "bottomColor": "bottoms-denim",
+    "shoes": "sneakers",
+    "shoeColor": "ink",
+    "glasses": "none"
+  }
+}

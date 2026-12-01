@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-04A — Landscape Experience & Terminology.
+05B — Avatar Composition Engine.
 
 `/` is the instructional entry cover. `/map/` remains the spatial preview. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -165,6 +165,20 @@ Limitations:
 - Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
 - Portrait and landscape were checked by changing the browser viewport. A physical device has not been rotated for that check.
 - The entrance plaque still reads “Entrada beta kit” in the Tiled source. The desired text is “entrada do makerspace”. The source was not changed in this phase.
+
+## Avatars
+
+Source artwork lives in `design/avatars/production/`. That directory is the asset contract: `manifest.json`, `palette.json`, and the PNG spritesheets. `scripts/prepare-avatars.mjs` checks the contract and copies only those runtime files to `public/avatars/`. It does not copy the generators, the OpenRaster file, the presentation boards, or the validation reports. `npm run dev` and `npm run build` run this step after the Tiled preparation. After replacing the asset package, run:
+
+```sh
+npm run prepare-avatars
+```
+
+`public/avatars/` is generated. Do not edit it by hand.
+
+`src/avatar/` composes a configuration from the manifest. It recolours each layer with an exact RGB palette swap, then stacks the layers in manifest order. The walk cycle is four frames at the manifest frame rate, 8 frames per second and a 500 ms loop in this package. Left-facing frames are used as supplied.
+
+The technical workbench is `/avatar-preview/` under the site base. It is not linked from the cover or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
 
 ## Language
 

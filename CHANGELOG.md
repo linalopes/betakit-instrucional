@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Avatar composition engine
+
+- Prepared the supplied avatar sprites for the browser without changing the source artwork.
+- Composed and recoloured avatars from the manifest and palette contract.
+- Added a technical preview at `/avatar-preview/` for directions, idle, and the walking cycle.
+
 ## 0.4.1 — Landscape makerspace and terminology
 
 - Asked portrait visitors on `/map/` to rotate the device, without recreating the map.

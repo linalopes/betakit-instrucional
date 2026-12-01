@@ -10,9 +10,11 @@ Phases 01 through 06 are the approved sequence. Each phase receives its own impl
 | 03A | Deployment & Visual Continuity |
 | 04 | Camera, Viewport & Zoom |
 | 04A | Landscape Experience & Terminology |
+| 05A | Avatar Asset Package |
+| 05B | Avatar Composition Engine |
 | 05 | Avatar & Movement |
 | 06 | Collisions & Circulation |
 
 Later work stays provisional and is not part of the approved sequence: application interface, Markdown editorial architecture, spatial objects and content interactions, personal workspace and local persistence, learning progress and badges, interactive workbenches, and offline access.
 
-Phase 01 establishes the development environment, Astro, Svelte, TypeScript, the Phaser dependency, the repository, the brand tokens, and this documentation. The existing Tiled project lives in `design/tiled/production/`. Phase 02 renders it. Phase 03 is the entry cover. Phase 03A publishes the static site. Phase 04 adds camera navigation. Phase 04A asks for landscape on the makerspace route and aligns the product names. The landscape rule belongs to that spatial route, not automatically to future editorial pages. Do not start Phase 05 from this document alone.
+Phase 01 establishes the development environment, Astro, Svelte, TypeScript, the Phaser dependency, the repository, the brand tokens, and this documentation. The existing Tiled project lives in `design/tiled/production/`. Phase 02 renders it. Phase 03 is the entry cover. Phase 03A publishes the static site. Phase 04 adds camera navigation. Phase 04A asks for landscape on the makerspace route and aligns the product names. The landscape rule belongs to that spatial route, not automatically to future editorial pages. Phase 05A supplies the avatar artwork. Phase 05B composes and recolours it in `/avatar-preview/`. Do not start makerspace integration from this document alone.

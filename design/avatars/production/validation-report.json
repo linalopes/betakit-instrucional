@@ -1,0 +1,120 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "check": "manifest.json and palette.json parse as valid JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "manifest geometry matches contract (32x48, 5x4, 160x192, anchor 16,44)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "direction order is down, left, right, up",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "frame index convention matches spec",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "every asset path in manifest exists (relative, no URLs)",
+      "pass": true,
+      "detail": "20 paths; missing: []"
+    },
+    {
+      "check": "no orphan sprite files outside the manifest",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "options without image are explicit (bald, none)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "reference colours unique across groups and distinct from fixed colours",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "all spritesheets are 160x192 RGBA PNG",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "transparent background, alpha strictly 0/255 (no antialiasing)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "every opaque pixel is a reference colour of the layer's palette group or a fixed colour",
+      "pass": true,
+      "detail": "{}"
+    },
+    {
+      "check": "every reference colour actually occurs in the sprites",
+      "pass": true,
+      "detail": "{'skin': 4, 'hair': 4, 'clothing': 4, 'bottoms': 4, 'shoes': 4}"
+    },
+    {
+      "check": "no part touches/exceeds the frame border (1px safety margin)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "left frames are exact mirrors of right frames",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no floating isolated pixels (except designed glasses temple tips in 'up' view)",
+      "pass": true,
+      "detail": "{}"
+    },
+    {
+      "check": "anchor: idle feet touch y=44 and feet centre on x=16 in every direction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "walk frames are animated (not a repeated drawing) for every drawn layer/direction",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "palette swaps: every option of every group recolours every applicable sheet cleanly",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "default avatar config is complete and valid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "composition: all 384 style combinations (hair x top x bottom x shoes x glasses) compose, hands stay visible",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "overalls hides the bottom layer (skirt vs trousers identical under overalls)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "all preview boards exist",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "walk-cycle.gif is animated at 8 fps (GIF centiseconds: 120/130 ms alternating = 125 ms avg, 500 ms per cycle)",
+      "pass": true,
+      "detail": "durations=[120, 130, 120, 130, 120, 130, 120, 130]"
+    }
+  ]
+}

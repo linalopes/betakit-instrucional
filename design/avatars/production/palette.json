@@ -1,0 +1,387 @@
+{
+  "schemaVersion": "1.0",
+  "assetVersion": "1.0.0",
+  "method": {
+    "type": "exact-rgb-match",
+    "pass": "single",
+    "description": "For each layer, build a map {referenceColour -> targetColour} from the layer's palette group and replace pixels whose RGB equals a key, in ONE pass (read from the original sheet, never from already-replaced pixels). Alpha is always 0 or 255. Colours listed in fixedColors must never be replaced.",
+    "tones": [
+      "outline",
+      "shadow",
+      "base",
+      "highlight"
+    ]
+  },
+  "palettes": {
+    "skin": {
+      "appliesToLayers": [
+        "body"
+      ],
+      "referenceOption": "skin-03",
+      "reference": {
+        "outline": "#54382D",
+        "shadow": "#A67054",
+        "base": "#C48B60",
+        "highlight": "#D6AA85"
+      },
+      "options": {
+        "skin-01": {
+          "main": "#F2D1AD",
+          "ramp": {
+            "outline": "#635047",
+            "shadow": "#C7A28B",
+            "base": "#F2D1AD",
+            "highlight": "#F6DBBB"
+          }
+        },
+        "skin-02": {
+          "main": "#DFA678",
+          "ramp": {
+            "outline": "#5D4235",
+            "shadow": "#BA8365",
+            "base": "#DFA678",
+            "highlight": "#E9BC96"
+          }
+        },
+        "skin-03": {
+          "main": "#C48B60",
+          "ramp": {
+            "outline": "#54382D",
+            "shadow": "#A67054",
+            "base": "#C48B60",
+            "highlight": "#D6AA85"
+          }
+        },
+        "skin-04": {
+          "main": "#A16A48",
+          "ramp": {
+            "outline": "#482D24",
+            "shadow": "#8D5843",
+            "base": "#A16A48",
+            "highlight": "#BD9274"
+          }
+        },
+        "skin-05": {
+          "main": "#70452F",
+          "ramp": {
+            "outline": "#37211C",
+            "shadow": "#6A3D31",
+            "base": "#70452F",
+            "highlight": "#9B7963"
+          }
+        },
+        "skin-06": {
+          "main": "#493027",
+          "ramp": {
+            "outline": "#2A1A19",
+            "shadow": "#4E2E2B",
+            "base": "#493027",
+            "highlight": "#806A5D"
+          }
+        }
+      }
+    },
+    "hair": {
+      "appliesToLayers": [
+        "hair-back",
+        "hair-front"
+      ],
+      "referenceOption": "hair-dark-brown",
+      "reference": {
+        "outline": "#1B1617",
+        "shadow": "#2F2020",
+        "base": "#3B2924",
+        "highlight": "#6A5A53"
+      },
+      "options": {
+        "hair-black": {
+          "main": "#201D20",
+          "ramp": {
+            "outline": "#131216",
+            "shadow": "#1C181D",
+            "base": "#201D20",
+            "highlight": "#444040"
+          }
+        },
+        "hair-dark-brown": {
+          "main": "#3B2924",
+          "ramp": {
+            "outline": "#1B1617",
+            "shadow": "#2F2020",
+            "base": "#3B2924",
+            "highlight": "#6A5A53"
+          }
+        },
+        "hair-brown": {
+          "main": "#79513B",
+          "ramp": {
+            "outline": "#2D221E",
+            "shadow": "#593B30",
+            "base": "#79513B",
+            "highlight": "#997965"
+          }
+        },
+        "hair-blonde": {
+          "main": "#C9A454",
+          "ramp": {
+            "outline": "#453B26",
+            "shadow": "#8F7341",
+            "base": "#C9A454",
+            "highlight": "#D6B878"
+          }
+        },
+        "hair-ginger": {
+          "main": "#A74A32",
+          "ramp": {
+            "outline": "#3B201C",
+            "shadow": "#78362A",
+            "base": "#A74A32",
+            "highlight": "#BC735E"
+          }
+        },
+        "hair-gray": {
+          "main": "#C4C4C4",
+          "ramp": {
+            "outline": "#444547",
+            "shadow": "#8C898D",
+            "base": "#C4C4C4",
+            "highlight": "#D2D0CD"
+          }
+        }
+      }
+    },
+    "clothing": {
+      "appliesToLayers": [
+        "top"
+      ],
+      "referenceOption": "clothing-purple",
+      "reference": {
+        "outline": "#2A1159",
+        "shadow": "#5416C1",
+        "base": "#6D18FF",
+        "highlight": "#9659FF"
+      },
+      "options": {
+        "clothing-purple": {
+          "main": "#6D18FF",
+          "ramp": {
+            "outline": "#2A1159",
+            "shadow": "#5416C1",
+            "base": "#6D18FF",
+            "highlight": "#9659FF"
+          }
+        },
+        "clothing-blue": {
+          "main": "#0254FF",
+          "ramp": {
+            "outline": "#0A2359",
+            "shadow": "#0A40C1",
+            "base": "#0254FF",
+            "highlight": "#4984FF"
+          }
+        },
+        "clothing-yellow": {
+          "main": "#FAD01D",
+          "ramp": {
+            "outline": "#544815",
+            "shadow": "#B79623",
+            "base": "#FAD01D",
+            "highlight": "#FBDD5C"
+          }
+        },
+        "clothing-paper": {
+          "main": "#EEEADE",
+          "ramp": {
+            "outline": "#50504F",
+            "shadow": "#AFA9AA",
+            "base": "#EEEADE",
+            "highlight": "#F3F0E7"
+          }
+        },
+        "clothing-white": {
+          "main": "#FFFFFF",
+          "ramp": {
+            "outline": "#515154",
+            "shadow": "#E3E1E7",
+            "base": "#FFFFFF",
+            "highlight": "#FFFFFF"
+          }
+        },
+        "clothing-gray": {
+          "main": "#3E3C44",
+          "ramp": {
+            "outline": "#1C1C21",
+            "shadow": "#342F3E",
+            "base": "#3E3C44",
+            "highlight": "#747378"
+          }
+        },
+        "clothing-ink": {
+          "main": "#0D0E12",
+          "ramp": {
+            "outline": "#0D0E12",
+            "shadow": "#110F1B",
+            "base": "#0D0E12",
+            "highlight": "#515154"
+          }
+        },
+        "clothing-green": {
+          "main": "#478566",
+          "ramp": {
+            "outline": "#1E322B",
+            "shadow": "#3A6256",
+            "base": "#478566",
+            "highlight": "#7BA791"
+          }
+        }
+      }
+    },
+    "bottoms": {
+      "appliesToLayers": [
+        "bottom"
+      ],
+      "referenceOption": "bottoms-denim",
+      "reference": {
+        "outline": "#18212D",
+        "shadow": "#2C3B5A",
+        "base": "#334D6C",
+        "highlight": "#6C7F95"
+      },
+      "options": {
+        "bottoms-denim": {
+          "main": "#334D6C",
+          "ramp": {
+            "outline": "#18212D",
+            "shadow": "#2C3B5A",
+            "base": "#334D6C",
+            "highlight": "#6C7F95"
+          }
+        },
+        "bottoms-ink": {
+          "main": "#0D0E12",
+          "ramp": {
+            "outline": "#0D0E12",
+            "shadow": "#110F1B",
+            "base": "#0D0E12",
+            "highlight": "#515154"
+          }
+        },
+        "bottoms-khaki": {
+          "main": "#9F825E",
+          "ramp": {
+            "outline": "#393129",
+            "shadow": "#776050",
+            "base": "#9F825E",
+            "highlight": "#BAA58B"
+          }
+        },
+        "bottoms-sage": {
+          "main": "#6C7770",
+          "ramp": {
+            "outline": "#2A2E2E",
+            "shadow": "#54585D",
+            "base": "#6C7770",
+            "highlight": "#959D98"
+          }
+        },
+        "bottoms-gray": {
+          "main": "#3E3C44",
+          "ramp": {
+            "outline": "#1C1C21",
+            "shadow": "#342F3E",
+            "base": "#3E3C44",
+            "highlight": "#747378"
+          }
+        },
+        "bottoms-paper": {
+          "main": "#EEEADE",
+          "ramp": {
+            "outline": "#50504F",
+            "shadow": "#AFA9AA",
+            "base": "#EEEADE",
+            "highlight": "#F3F0E7"
+          }
+        }
+      }
+    },
+    "shoes": {
+      "appliesToLayers": [
+        "shoes"
+      ],
+      "referenceOption": "brown",
+      "reference": {
+        "outline": "#2D221E",
+        "shadow": "#5D3E38",
+        "base": "#79513B",
+        "highlight": "#9F8272"
+      },
+      "options": {
+        "ink": {
+          "main": "#0D0E12",
+          "ramp": {
+            "outline": "#0D0E12",
+            "shadow": "#110F1B",
+            "base": "#0D0E12",
+            "highlight": "#515154"
+          }
+        },
+        "paper": {
+          "main": "#EEEADE",
+          "ramp": {
+            "outline": "#50504F",
+            "shadow": "#AFA9AA",
+            "base": "#EEEADE",
+            "highlight": "#F3F0E7"
+          }
+        },
+        "brown": {
+          "main": "#79513B",
+          "ramp": {
+            "outline": "#2D221E",
+            "shadow": "#5D3E38",
+            "base": "#79513B",
+            "highlight": "#9F8272"
+          }
+        }
+      }
+    }
+  },
+  "fixedColors": {
+    "eye": "#1B1720",
+    "glasses-frame": "#141219",
+    "glasses-glint": "#DDEBF5",
+    "apron-outline": "#4E3F2C",
+    "apron-shadow": "#9C8160",
+    "apron-base": "#BFA27B",
+    "apron-highlight": "#D6C19C",
+    "tee-outline": "#55525C",
+    "tee-shadow": "#B9B3A6",
+    "tee-base": "#DAD5C9",
+    "tee-highlight": "#ECE8DF",
+    "button-gold": "#E8C223",
+    "button-light": "#F4F1E8",
+    "sole-light": "#F2EFE7",
+    "sole-light-edge": "#8E897F",
+    "sole-dark": "#2A2630",
+    "hair-tie": "#FAD01D"
+  },
+  "fixedColorUsage": {
+    "eye": "body (eyes)",
+    "glasses-frame": "glasses",
+    "glasses-glint": "glasses (lens glint)",
+    "apron-outline": "tops/apron fabric (fixed natural canvas #BFA27B)",
+    "apron-shadow": "tops/apron",
+    "apron-base": "tops/apron",
+    "apron-highlight": "tops/apron",
+    "tee-outline": "tops/overalls (fixed neutral tee under the overalls)",
+    "tee-shadow": "tops/overalls",
+    "tee-base": "tops/overalls",
+    "tee-highlight": "tops/overalls",
+    "button-gold": "tops/overalls buttons",
+    "button-light": "tops/shirt buttons, sneaker laces",
+    "sole-light": "shoes/sneakers sole",
+    "sole-light-edge": "shoes/sneakers sole ends",
+    "sole-dark": "shoes/boots sole",
+    "hair-tie": "hair/bun, hair/braids ties"
+  }
+}
