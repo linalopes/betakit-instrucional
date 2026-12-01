@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { loadParticipantAvatar } from '../avatar/participant';
 	import { publicUrl } from '../lib/publicUrl';
 	import OrientationNotice from './OrientationNotice.svelte';
 	import { createMakerspaceGame } from '../map/createMakerspaceGame';
@@ -41,19 +42,30 @@
 
 		async function start(): Promise<void> {
 			const manifestUrl = publicUrl('maps/manifest.json');
-			const response = await fetch(manifestUrl);
+			const [mapResult, avatarResult] = await Promise.allSettled([
+				fetch(manifestUrl).then(async (response) => {
+					if (!response.ok) {
+						throw new Error(`Manifest request failed with ${response.status}.`);
+					}
 
-			if (!response.ok) {
-				throw new Error(`Manifest request failed with ${response.status}.`);
-			}
-
-			const manifest = resolveManifest(manifestUrl, (await response.json()) as MapManifest);
+					return resolveManifest(manifestUrl, (await response.json()) as MapManifest);
+				}),
+				loadParticipantAvatar(),
+			]);
 
 			if (cancelled || !host) {
 				return;
 			}
 
-			session = createMakerspaceGame(host, manifest, {
+			if (avatarResult.status === 'rejected') {
+				throw new Error('avatar');
+			}
+
+			if (mapResult.status === 'rejected') {
+				throw mapResult.reason;
+			}
+
+			session = createMakerspaceGame(host, mapResult.value, avatarResult.value, {
 				onReady: () => {
 					status = '';
 					ready = true;
@@ -73,7 +85,10 @@
 		start().catch((error: unknown) => {
 			console.error(error);
 			if (!cancelled) {
-				status = 'Não foi possível carregar o mapa.';
+				status =
+					error instanceof Error && error.message === 'avatar'
+						? 'Não foi possível carregar o avatar.'
+						: 'Não foi possível carregar o mapa.';
 			}
 		});
 

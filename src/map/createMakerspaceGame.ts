@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import type { ParticipantAvatar } from '../avatar/participant';
+import { AvatarPresence, type AvatarPose } from './avatarPresence';
 
 export type MapManifest = {
 	mapUrl: string;
@@ -60,6 +62,7 @@ export type MakerspaceSession = {
 	zoomIn: () => void;
 	zoomOut: () => void;
 	fitMap: () => void;
+	getAvatarPose: () => AvatarPose | null;
 	destroy: () => void;
 };
 
@@ -68,6 +71,7 @@ const MAX_ZOOM_FACTOR = 4;
 const BUTTON_ZOOM_FACTOR = 1.25;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const DRAG_THRESHOLD = 4;
+const FOLLOW_RESPONSE = 8;
 
 type Gesture = 'idle' | 'drag' | 'pinch';
 
@@ -115,6 +119,7 @@ class MapCamera {
 	private canZoomOut = false;
 	private listening = false;
 	private heldView: HeldView | null = null;
+	private followSuspended = false;
 
 	constructor(
 		private readonly scene: Phaser.Scene,
@@ -150,6 +155,7 @@ class MapCamera {
 		this.listening = false;
 		this.gesture = 'idle';
 		this.heldView = null;
+		this.followSuspended = false;
 		this.scene.input.off('pointerdown', this.onPointerDown);
 		this.scene.input.off('pointermove', this.onPointerMove);
 		this.scene.input.off('pointerup', this.onPointerUp);
@@ -179,6 +185,30 @@ class MapCamera {
 		this.center();
 		this.clampScroll();
 		this.publish();
+	}
+
+	resumeFollow(): void {
+		this.followSuspended = false;
+	}
+
+	follow(worldX: number, worldY: number, delta: number): void {
+		if (this.followSuspended || portraitViewport() || this.gesture !== 'idle') {
+			return;
+		}
+
+		const camera = this.scene.cameras.main;
+
+		if (this.isFitted(camera.zoomX) || camera.width < 1 || camera.height < 1) {
+			return;
+		}
+
+		const currentX = camera.scrollX + camera.width / 2;
+		const currentY = camera.scrollY + camera.height / 2;
+		const seconds = Math.min(Math.max(delta, 0), 100) / 1000;
+		const blend = 1 - Math.exp(-FOLLOW_RESPONSE * seconds);
+		camera.scrollX = currentX + (worldX - currentX) * blend - camera.width / 2;
+		camera.scrollY = currentY + (worldY - currentY) * blend - camera.height / 2;
+		this.clampScroll();
 	}
 
 	private zoomBy(factor: number): void {
@@ -233,6 +263,7 @@ class MapCamera {
 			return;
 		}
 
+		this.suspendFollow();
 		this.panBy(dx, dy);
 		this.lastX = pointer.x;
 		this.lastY = pointer.y;
@@ -269,6 +300,7 @@ class MapCamera {
 			return;
 		}
 
+		this.suspendFollow();
 		this.zoomAround(
 			this.scene.cameras.main.zoomX * Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY),
 			pointer.x,
@@ -362,7 +394,12 @@ class MapCamera {
 		return Math.abs(zoom - this.fitZoom) <= this.fitZoom * 0.01;
 	}
 
+	private suspendFollow(): void {
+		this.followSuspended = true;
+	}
+
 	private beginPinch(first: Phaser.Input.Pointer, second: Phaser.Input.Pointer): void {
+		this.suspendFollow();
 		this.gesture = 'pinch';
 		this.pinchDistance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
 		this.pinchMidX = (first.x + second.x) / 2;
@@ -483,11 +520,14 @@ class MapCamera {
 class MakerspaceScene extends Phaser.Scene {
 	private failed = false;
 	private cameraControl: MapCamera | undefined;
+	private avatar: AvatarPresence | undefined;
 
 	constructor(
 		private readonly manifest: MapManifest,
+		private readonly participant: ParticipantAvatar,
 		private readonly hooks: MapHooks,
 		private readonly registerCamera: (camera: MapCamera) => void,
+		private readonly registerAvatar: (avatar: AvatarPresence) => void,
 	) {
 		super('makerspace');
 	}
@@ -532,6 +572,10 @@ class MakerspaceScene extends Phaser.Scene {
 				return tileset;
 			});
 
+			let depth = 0;
+			let avatarDepth = 0;
+			let foregroundFound = false;
+
 			for (const name of map.getTileLayerNames()) {
 				const layer = map.getLayer(name);
 
@@ -544,20 +588,49 @@ class MakerspaceScene extends Phaser.Scene {
 				if (!created) {
 					throw new Error(`Could not create tile layer "${name}".`);
 				}
+
+				created.setDepth(depth);
+
+				if (name === 'Foreground') {
+					avatarDepth = depth - 0.5;
+					foregroundFound = true;
+				}
+
+				depth += 1;
 			}
 
+			if (!foregroundFound) {
+				avatarDepth = depth;
+			}
+
+			const mapData = (this.cache.tilemap.get('makerspace') as { data?: unknown } | undefined)?.data;
 			this.drawSignage();
 			this.cameraControl = new MapCamera(this, worldWidth, worldHeight, this.hooks.onCameraChange);
 			this.registerCamera(this.cameraControl);
 			this.cameraControl.start();
+			this.avatar = new AvatarPresence(
+				this,
+				this.participant,
+				mapData,
+				worldWidth,
+				worldHeight,
+				avatarDepth,
+				this.cameraControl,
+			);
+			this.registerAvatar(this.avatar);
 			this.events.once('shutdown', () => {
 				this.cameraControl?.stop();
+				this.avatar?.destroy();
 			});
 			this.hooks.onReady();
 		} catch (error) {
 			const detail = error instanceof Error ? error.message : 'Could not create the map.';
 			this.fail(detail);
 		}
+	}
+
+	update(_time: number, delta: number): void {
+		this.avatar?.update(delta);
 	}
 
 	private fail(detail: string): void {
@@ -652,12 +725,22 @@ function readTokenColor(element: HTMLElement, token: string): number | undefined
 export function createMakerspaceGame(
 	parent: HTMLElement,
 	manifest: MapManifest,
+	participant: ParticipantAvatar,
 	hooks: MapHooks,
 ): MakerspaceSession {
 	let camera: MapCamera | undefined;
-	const scene = new MakerspaceScene(manifest, hooks, (created) => {
-		camera = created;
-	});
+	let avatar: AvatarPresence | undefined;
+	const scene = new MakerspaceScene(
+		manifest,
+		participant,
+		hooks,
+		(created) => {
+			camera = created;
+		},
+		(created) => {
+			avatar = created;
+		},
+	);
 	const background = readTokenColor(parent, '--color-purple');
 	const game = new Phaser.Game({
 		type: Phaser.AUTO,
@@ -687,8 +770,10 @@ export function createMakerspaceGame(
 		zoomIn: () => camera?.zoomIn(),
 		zoomOut: () => camera?.zoomOut(),
 		fitMap: () => camera?.fitMap(),
+		getAvatarPose: () => avatar?.pose() ?? null,
 		destroy: () => {
 			camera?.stop();
+			avatar?.destroy();
 			game.destroy(true);
 		},
 	};

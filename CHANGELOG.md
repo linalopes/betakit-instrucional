@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 — Avatar movement and collisions
+
+- Placed the participant's avatar in the makerspace at the default spawn.
+- Added keyboard walking, foot collisions, and camera following while zoomed in.
+
 ## 0.5.2 — Avatar customization
 
 - Added the participant avatar editor at `/avatar/`, between the cover and the makerspace.

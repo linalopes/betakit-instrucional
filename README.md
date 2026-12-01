@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-05C — Avatar Customization Interface.
+05D — Avatar Movement & Collisions.
 
 `/` is the instructional entry cover. The cover opens `/avatar/`, and that editor opens `/map/`. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -151,7 +151,7 @@ npm run prepare-map
 
 The development preview is `/map/` under the site base. The viewport fills the browser and the Phaser camera fits the whole map in the center. The space outside the map uses the brand purple token. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
 
-The camera can zoom and pan. The fitted view is the minimum zoom. The maximum is four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa.
+The camera can zoom and pan. The fitted view is the minimum zoom. The maximum is four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa. At the fitted zoom the camera stays on the whole map while the avatar walks. Zooming in follows the avatar until the participant pans, pinches, or uses the wheel. Walking again resumes that follow. Enquadrar mapa returns to the overview and leaves the avatar where it is.
 
 The makerspace route is landscape. A portrait viewport shows a rotation notice and blocks the map controls. Returning to landscape removes the notice and keeps the previous camera position and relative zoom when the bounds allow. The entry cover stays usable in both orientations. This landscape rule is for the spatial makerspace, not automatically for future editorial pages.
 
@@ -161,7 +161,8 @@ Limitations:
 
 - Label glyphs use the `sans-serif` family named in the map. The browser font does not exactly match the Tiled preview raster.
 - The yellow plaque, 2px ink outline, and 3px hard shadow are the preview’s label treatment. Tiled stores the text box and layer color, not the outline or shadow.
-- The viewer does not draw editor overlays, follow an avatar, or test collisions.
+- The avatar draws above floors and furniture. Only the Foreground tile layer can cover it. Furniture that should hide the character needs to live on that layer.
+- Arrow keys and WASD move the avatar. Touch movement is not available yet.
 - Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
 - Portrait and landscape were checked by changing the browser viewport. A physical device has not been rotated for that check.
 - The entrance plaque still reads “Entrada beta kit” in the Tiled source. The desired text is “entrada do makerspace”. The source was not changed in this phase.
@@ -178,7 +179,9 @@ npm run prepare-avatars
 
 `src/avatar/` composes a configuration from the manifest. It recolours each layer with an exact RGB palette swap, then stacks the layers in manifest order. The walk cycle is four frames at the manifest frame rate, 8 frames per second and a 500 ms loop in this package. Left-facing frames are used as supplied.
 
-The participant editor is `/avatar/` under the site base. It uses the same composition functions as the technical workbench. Colour choices come from the palette `ramp.base` values. “Sem cabelo” hides the hair colours and keeps the previous colour. Overalls hide the bottom controls and keep the previous bottom selection. The primary action, “entrar no makerspace”, writes the option identifiers to `sessionStorage` key `betakit.avatar.session.v1` and opens `/map/`. The record is version `1` and contains no image data. The makerspace does not draw that avatar yet. The contract is described in `docs/architecture.md`.
+The participant editor is `/avatar/` under the site base. It uses the same composition functions as the technical workbench. Colour choices come from the palette `ramp.base` values. “Sem cabelo” hides the hair colours and keeps the previous colour. Overalls hide the bottom controls and keep the previous bottom selection. The primary action, “entrar no makerspace”, writes the option identifiers to `sessionStorage` key `betakit.avatar.session.v1` and opens `/map/`. The record is version `1` and contains no image data.
+
+`/map/` reads that record. A missing or invalid record uses the manifest default. The composed sheet is registered once as a Phaser spritesheet, using the manifest frame size, anchor, and animations. The avatar stands on the Spawn Points object whose `default` property is true. Its feet use the manifest anchor. A 14 by 8 pixel footprint, centered on those feet, blocks against the Collisions rectangles and the world edge. Arrow keys and WASD walk at 96 world pixels per second. Diagonal movement uses the same speed, and horizontal input chooses the facing direction. The walking cycle plays only while the avatar actually moves. Portrait, a blurred window, and a hidden document clear the held keys. The contract is described in `docs/architecture.md`.
 
 The technical workbench remains `/avatar-preview/`. It is not linked from the cover, the editor, or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
 
