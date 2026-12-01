@@ -50,8 +50,17 @@
 		);
 	}
 
-	function showOverview(): void {
+	function handoff(event?: MouseEvent): void {
+		if (!event || event.detail === 0) {
+			return;
+		}
+
+		host?.focus({ preventScroll: true });
+	}
+
+	function showOverview(event?: MouseEvent): void {
 		session?.fitMap();
+		handoff(event);
 	}
 
 	onMount(() => {
@@ -61,6 +70,10 @@
 		};
 		syncOrientation();
 		orientation.addEventListener('change', syncOrientation);
+		const handoffFromMap = (): void => {
+			host?.focus({ preventScroll: true });
+		};
+		host?.addEventListener('pointerdown', handoffFromMap);
 
 		let cancelled = false;
 		let coverTimer = 0;
@@ -169,6 +182,7 @@
 
 		return () => {
 			orientation.removeEventListener('change', syncOrientation);
+			host?.removeEventListener('pointerdown', handoffFromMap);
 			window.removeEventListener('keydown', onEscape);
 			window.clearTimeout(coverTimer);
 			cancelled = true;
@@ -179,21 +193,23 @@
 		};
 	});
 
-	function zoomIn(): void {
+	function zoomIn(event: MouseEvent): void {
 		session?.zoomIn();
+		handoff(event);
 	}
 
-	function zoomOut(): void {
+	function zoomOut(event: MouseEvent): void {
 		session?.zoomOut();
+		handoff(event);
 	}
 
-	function fitMap(): void {
-		showOverview();
+	function fitMap(event: MouseEvent): void {
+		showOverview(event);
 	}
 </script>
 
 <div class="stage" inert={portrait}>
-	<div class="preview" bind:this={host}></div>
+	<div class="preview" bind:this={host} tabindex="-1"></div>
 	<div class="cover" class:on={covered}></div>
 	{#if roomTitle}
 		<div class="room-bar">
@@ -231,6 +247,10 @@
 		background: var(--color-bg-brand);
 		touch-action: none;
 		overscroll-behavior: none;
+	}
+
+	.preview:focus {
+		outline: none;
 	}
 
 	.preview :global(canvas) {

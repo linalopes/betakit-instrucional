@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-05F — Mobile Tap-to-Move & Pathfinding.
+05G — Spatial Experience Refinement.
 
 `/` is the instructional entry cover. The cover opens `/avatar/`, and that editor opens `/map/`. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -164,8 +164,9 @@ Limitations:
 - The avatar draws above floors and furniture. Only the Foreground tile layer can cover it. Furniture that should hide the character needs to live on that layer.
 - A click or tap on a walkable floor walks the avatar there. In the overview, an indoor room or its plaque still enters that room directly. A drag, pinch, or right-click does not start a walk.
 - The garden stays in the overview. Walking into it does not frame those outdoor zones.
-- Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
-- Portrait and landscape were checked by changing the browser viewport. A physical device has not been rotated for that check.
+- After a pointer activates Aproximar, Afastar, Enquadrar mapa, or mapa geral, focus returns to the map and the keyboard can walk again. Keyboard activation leaves focus on the control.
+- A blocked tap prefers a nearby point the avatar can reach in a straight line, so it does not step through a wall onto the other side.
+- The project owner tested the published makerspace on a physical iPhone and reported no significant mobile usability problems. This phase did not repeat that physical test. Portrait blocking in this phase was checked by changing the browser viewport.
 - The entrance plaque still reads “Entrada beta kit” in the Tiled source. The desired text is “entrada do makerspace”. The source was not changed in this phase.
 
 ## Avatars
@@ -186,7 +187,7 @@ The participant editor is `/avatar/` under the site base. It uses the same compo
 
 The map opens in overview. Walking into an indoor Room Zones object frames that room. Walking out to the garden or an unclassified area returns to the overview. In the overview, a click or tap on an indoor floor or its yellow plaque fades through the brand purple, places the avatar on that room’s spawn, and frames the room. Inside a framed room, a click or tap on the floor walks the avatar to that point, including through a doorway. “mapa geral”, Escape, and Enquadrar mapa restore the overview, leave the avatar in place, and cancel a walk that was in progress. Returning to the overview while still inside a room does not immediately frame that same room again. The garden zones share the room id `jardim` and stay in the overview.
 
-A primary click or single-finger tap chooses the destination. The avatar keeps the 96 pixel walking speed and the same footprint collisions. A movement key, a tap on the avatar, portrait orientation, or leaving the page cancels the walk and does not resume it. The contract is described in `docs/architecture.md`.
+A primary click or single-finger tap chooses the destination. The avatar keeps the 96 pixel walking speed and the same footprint collisions. A movement key, a tap on the avatar, portrait orientation, or leaving the page cancels the walk and does not resume it. A pointer press on the camera controls returns focus to the map, so the same keys work again immediately. The contract is described in `docs/architecture.md`.
 
 The technical workbench remains `/avatar-preview/`. It is not linked from the cover, the editor, or the makerspace. A later asset package can replace `design/avatars/production/` when it keeps the same manifest and palette contract. The sprites keep the licence recorded in `design/avatars/production/LICENSE.md`. No new licence is assigned here.
 

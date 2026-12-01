@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.6 — Spatial experience refinement
+
+- Restored keyboard walking after a pointer uses the camera controls, without removing those controls from the tab order.
+- Kept a blocked tap on the avatar’s side of a wall when a straight path to that side exists.
+
 ## 0.5.5 — Tap to walk
 
 - Added destination walking from a click or a single-finger tap, around the existing collision rectangles.

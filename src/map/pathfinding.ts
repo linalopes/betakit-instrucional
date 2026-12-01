@@ -130,32 +130,50 @@ function compareHeap(left: HeapItem, right: HeapItem): number {
 	return left.index - right.index;
 }
 
-function resolveDestination(x: number, y: number, blocked: (x: number, y: number) => boolean): RoutePoint | null {
+function resolveDestination(
+	x: number,
+	y: number,
+	fromX: number,
+	fromY: number,
+	blocked: (x: number, y: number) => boolean,
+	segmentClear: (x1: number, y1: number, x2: number, y2: number) => boolean,
+): RoutePoint | null {
 	if (!blocked(x, y)) {
 		return { x, y };
 	}
 
-	let best: RoutePoint | null = null;
-	let bestDistance = Infinity;
+	let nearest: RoutePoint | null = null;
+	let nearestDistance = Infinity;
+	let visible: RoutePoint | null = null;
+	let visibleDistance = Infinity;
 
 	for (let offsetY = -DESTINATION_RESOLVE_RADIUS; offsetY <= DESTINATION_RESOLVE_RADIUS; offsetY += 4) {
 		for (let offsetX = -DESTINATION_RESOLVE_RADIUS; offsetX <= DESTINATION_RESOLVE_RADIUS; offsetX += 4) {
 			const distance = Math.hypot(offsetX, offsetY);
 
-			if (distance === 0 || distance > DESTINATION_RESOLVE_RADIUS || distance >= bestDistance) {
+			if (distance === 0 || distance > DESTINATION_RESOLVE_RADIUS) {
 				continue;
 			}
 
 			const point = { x: x + offsetX, y: y + offsetY };
 
-			if (!blocked(point.x, point.y)) {
-				best = point;
-				bestDistance = distance;
+			if (blocked(point.x, point.y)) {
+				continue;
+			}
+
+			if (distance < nearestDistance) {
+				nearest = point;
+				nearestDistance = distance;
+			}
+
+			if (distance < visibleDistance && segmentClear(fromX, fromY, point.x, point.y)) {
+				visible = point;
+				visibleDistance = distance;
 			}
 		}
 	}
 
-	return best;
+	return visible ?? nearest;
 }
 
 function nearestCell(
@@ -347,7 +365,7 @@ export function createNavigationGrid(
 		overlapping: (x, y) => query.overlapping(x, y),
 		findRoute(fromX: number, fromY: number, toX: number, toY: number): RouteResult {
 			const searchStarted = performance.now();
-			const destination = resolveDestination(toX, toY, query.blocked);
+			const destination = resolveDestination(toX, toY, fromX, fromY, query.blocked, query.segmentClear);
 			const fail = (reason: 'blocked' | 'unreachable'): RouteResult => ({
 				ok: false,
 				destination: null,
