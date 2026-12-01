@@ -8,7 +8,7 @@ Maps, tilesets, furniture, architectural elements, and spatial artwork are produ
 
 The reserved source directory is `design/tiled/production/`.
 
-Tiled is the source of truth for spatial design. Original `.tiled-project`, `.tmj`, `.tsj`, and referenced `.png` files stay editable. Relative asset references must be preserved. Future runtime conversion must not overwrite those sources. Map dimensions, room coordinates, and object metadata must be read from the supplied files rather than hardcoded.
+Tiled is the source of truth for spatial design. Original `.tiled-project`, `.tmj`, `.tsj`, and referenced `.png` files stay editable. Relative asset references must be preserved. Runtime conversion must not overwrite those sources. Map dimensions, room coordinates, and object metadata must be read from the supplied files rather than hardcoded.
 
 Official Tiled documentation: https://doc.mapeditor.org/en/stable/
 
@@ -20,7 +20,7 @@ Avatar artwork is supplied in `design/avatars/production/`. The manifest and pal
 
 ### Avatar session handoff
 
-Phase 05D can read the configuration chosen in `/avatar/`. The editor writes it to `sessionStorage` when the participant activates “entrar no makerspace”. The key is `betakit.avatar.session.v1`.
+The makerspace reads the configuration chosen in `/avatar/`. The editor writes it to `sessionStorage` when the participant activates “entrar no makerspace”. The key is `betakit.avatar.session.v1`.
 
 ```json
 {
@@ -60,7 +60,7 @@ A primary click or a one-finger tap that is not a drag, pinch, or right-click is
 
 The requested point is tested with the footprint. If it is blocked, a local search looks for a clear point within 32 world pixels, sampled every 4 pixels. When one of those points has a clear straight path from the avatar, that is the one used, choosing the closest such point to the tap. This keeps a tap on a wall on the avatar’s side of the wall. If none of the samples has that straight path, the closest clear point is used. The marker is placed on that resolved point. A point with no clear neighbor in that radius is rejected. If the resolved point cannot be reached from the avatar without crossing a collision, the request is rejected and no partial route is started. Rejection draws the same marker in ink for 450 ms.
 
-When the straight segment is clear for the whole footprint, that segment is the route. Otherwise A* searches the eight neighbor cells. Orthogonal steps cost 1 and diagonal steps cost √2, in cell units. The heuristic is octile distance. A diagonal step is rejected when the swept footprint would cross an obstacle, so a route cannot cut a corner. The open set is a binary heap. Equal costs prefer the lower g, then the lower cell index. The search stops after one visit per cell. The path is then shortened by line of sight, and each remaining segment is tested with the same swept footprint. The last point is the exact resolved coordinate.
+When the straight segment is clear for the whole footprint, that segment is the route. Otherwise A* searches the eight neighbor cells. Orthogonal steps cost 1 and diagonal steps cost √2, in cell units. The heuristic is octile distance. A diagonal step is rejected when the swept footprint would cross an obstacle, so a route cannot cut a corner. The open set is a binary heap. Equal costs prefer the lower g, then the lower cell index. The search is bounded by the number of grid cells; stale heap entries are skipped. The path is then shortened by line of sight, and each remaining segment is tested with the same swept footprint. The last point is the exact resolved coordinate.
 
 `AvatarPresence` follows that route with `integrateAvatar` at `WALK_SPEED`. A step is clamped so it does not pass a point. Only one source moves the avatar: a movement key cancels the route immediately, and releasing the key does not restore it. A new tap replaces the route from the current position. A tap on the avatar cancels it. If the avatar fails to progress for 280 ms, the route is calculated once more from the current position. A second stall cancels the walk and logs the position, the destination, and any overlapping collision object ids. The collision integrator remains the authority, so a route cannot pass through furniture.
 
@@ -88,7 +88,7 @@ Room framing fits the room bounds plus a 24 px margin inside the viewport, leavi
 
 ## Editorial content
 
-Educational content will be authored primarily in Markdown. Content production stays independent of application programming and spatial design. Astro Content Collections will be introduced when the editorial architecture is implemented. They are not installed now.
+Educational content will be authored primarily in Markdown. Content production stays independent of application programming and spatial design. Astro Content Collections are a candidate built-in Astro capability for a later approved editorial phase; no content collection is configured now.
 
 ## Software engineering
 
@@ -135,8 +135,12 @@ Astro configuration lives in `astro.config.mjs`. Svelte preprocessing lives in `
 | Offline access | Service workers and PWA tooling |
 | Optional synchronization | Google Drive API |
 
-These are boundaries for later work. Phase 01 does not add packages, modules, or abstractions for them.
+These are boundaries for later work. These candidates are not approved implementation requirements; do not add packages, modules or abstractions for them without a new brief.
 
 ## Current boundaries
 
-The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view. Manual zoom reaches four times that view, and a room frame may go closer. A zoomed overview follows the avatar until the participant moves the view manually. Indoor rooms are framed from Room Zones. The garden stays in the overview. Avatar composition is available at `/avatar-preview/` and in the participant editor at `/avatar/`. The makerspace registers that avatar and walks it with the keyboard against the Collisions layer. There is no touch movement, content collection, permanent profile store, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view. Manual zoom reaches four times that view, and a room frame may go closer. A zoomed overview follows the avatar until the participant moves the view manually. Indoor rooms are framed from Room Zones. The garden stays in the overview. Avatar composition is available at `/avatar-preview/` and in the participant editor at `/avatar/`. The makerspace registers that avatar and walks it with keyboard or destination input against the Collisions layer. Click and single-finger tap movement use the same collision integrator as keyboard movement. There is no configured content collection, permanent profile store, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+
+## Maintenance references
+
+See [asset maintenance](asset-maintenance.md) for editable source workflows, [operations](operations.md) for build and deployment, [validation](validation.md) for regression checks, and [handover](handover.md) for the frozen 0.5.6 baseline. The runtime code and machine-readable asset manifests are authoritative for implemented contracts.

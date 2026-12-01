@@ -31,4 +31,4 @@ The official product name is “beta kit”. The project subtitle is “um livro
 
 The makerspace route is for landscape exploration. The entry cover stays usable in portrait and landscape. This landscape rule does not automatically apply to future editorial pages.
 
-Do not add React, SvelteKit, Tailwind CSS, or a third-party UI component library. Do not initialize Phaser, Content Collections, persistence, or testing tools until a prompt asks for that phase.
+Do not add React, SvelteKit, Tailwind CSS, or a third-party UI component library. Phaser and the session-only avatar handoff are implemented. Do not introduce Content Collections, permanent persistence, or new testing tools without an explicit approved phase. Read `docs/README.md` and `docs/handover.md` before changing the application. Update the canonical documentation for any changed contract; do not rewrite historical asset delivery reports.

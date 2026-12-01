@@ -1,0 +1,46 @@
+# Asset maintenance
+
+## Source and runtime boundaries
+
+| Editable source | Runtime output | Preparation |
+|---|---|---|
+| design/tiled/production/ | public/maps/ | npm run prepare-map |
+| design/avatars/production/ | public/avatars/ | npm run prepare-avatars |
+| design/motion/orientation/ | inline SVG and imported CSS in OrientationNotice.svelte | manual reviewed integration |
+
+Both preparation scripts run before dev and build. Never hand-edit generated files. Preserve relative references and original source packages. Review local Tiled changes separately from code commits.
+
+## Tiled workflow
+
+Open `design/tiled/production/beta-kit.tiled-project` in Tiled (File → Open File or Project…), then edit `makerspace.tmj`. Preserve external TSJ/PNG relationships. Run npm run prepare-map and inspect the running map. The script embeds tilesets for Phaser 4; do not manually embed or rewrite the source map using the older delivery instructions.
+
+Current committed map: 64×48 tiles, 32 px each, world 2048×1536. Five tile layers (Ground & Garden, Floors, Walls & Doors, Furniture, Foreground); five object layers (Collisions, Interaction Zones, Spawn Points, Room Zones, Labels).
+
+| Layer | Runtime contract |
+|---|---|
+| Collisions | Axis-aligned rectangles; collides=false excludes an object; hidden layers still count. |
+| Spawn Points | Point positions, room and facing properties; one default=true spawn. |
+| Room Zones | Rectangles or world-space polygons from relative offsets; room, title and matching spawn; jardim stays in overview. |
+| Labels | Visible text objects become yellow signage; room-title matching supports direct selection. |
+| Interaction Zones | Metadata retained; object/content activation not implemented. |
+| Foreground | Only tile layer that can occlude avatar; preserve depth arrangement. |
+
+Baseline: 168 collision rectangles, 9 spawns, 11 room zones (8 indoor, 3 outdoor), 44 interaction zones. Counts are observations, not hardcoded requirements. Keep stable object IDs and room identifiers. After edits verify spawn clearance, doorway circulation, room polygon containment, label matching, and paths with the actual 14×8 foot footprint. Do not use tile-level collision flags as a substitute for the existing object geometry.
+
+Known terminology corrections in the committed source: entrance plaque “Entrada beta kit” should become “entrada do makerspace”; review the orientation interaction title for legacy “ateliê”. Owner's local edits are not available in GitHub and must not be overwritten.
+
+Original delivery: [Tiled README](../design/tiled/production/README.md), [validation](../design/tiled/production/docs/validation.txt). The original 32×32 avatar assumption and Phaser 3 instructions are superseded by current runtime contracts.
+
+## Avatars
+
+The package [README](../design/avatars/production/README.md), manifest and palette describe the sprite contract. The current package has 20 PNG sheets, each 160×192, with 32×48 frames, 5 columns and 4 directional rows. Feet anchor (16,44); idle plus four walk frames at 8 fps. Use supplied left-facing frames. Exact RGB replacement and layer ordering are defined in the manifest/palette. Keep hidden hair/bottom choices in the configuration.
+
+Replacement requires owner-approved artwork, compatible manifest and palette, and preparation validation. Test /avatar-preview/, /avatar/, and /map/. The Python/Pillow generator and OpenRaster source are design tools, not application runtime requirements. Preserve the [23-check delivery report](../design/avatars/production/VALIDATION.md); it predates integration testing. See [asset license status](../design/avatars/production/LICENSE.md): no open-source asset license assigned.
+
+## Orientation
+
+The approved package is [orientation v1](../design/motion/orientation/README.md). The application uses its SVG inline without the embedded style and imports the external CSS once. Keep one clip ID, 3.6 s loop, decorative aria-hidden illustration and reduced-motion horizontal pose. Use the current text: “O makerspace digital foi pensado para ser explorado na horizontal.” Preview GIFs and boards are not runtime assets. Validate landscape return and portrait input blocking after changes.
+
+## Brand and third-party assets
+
+The [design system](design-system.md) is the runtime brand guide. Official logo masters and the visual identity PDF are not included. Preserve the three font OFL notices under public/assets/fonts/. A public repository is not itself an asset redistribution license; the owner must decide the project-wide license and confirm provenance before assigning one.

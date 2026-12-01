@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Documentation maintenance
+
+- Consolidated onboarding, asset maintenance, operations, validation and release handover documentation for the 0.5.6 spatial milestone.
+- Corrected stale descriptions of implemented navigation. No application code, artwork, dependencies or version changes.
+
 ## 0.5.6 — Spatial experience refinement
 
 - Restored keyboard walking after a pointer uses the camera controls, without removing those controls from the tab order.

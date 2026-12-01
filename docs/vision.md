@@ -6,7 +6,7 @@ This document records long-term product context. It is not an implementation bri
 
 ## Habitable instructional book
 
-The central concept is a habitable instructional book: an educational publication organized as a virtual makerspace. People will eventually move through that makerspace by spatial navigation, encountering instructional material in the rooms where the corresponding practice happens.
+The central concept is a habitable instructional book: an educational publication organized as a virtual makerspace. People can already move through the makerspace by spatial navigation. The intended next experience is encountering instructional material in the rooms where the corresponding practice happens; that editorial layer is not implemented.
 
 The digital experience should encourage physical experimentation, creative exploration, and hands-on learning. It should not replace building with cardboard, circuits, and other accessible materials.
 
@@ -18,9 +18,9 @@ The primary audience is adult educators, including teachers without specialized 
 
 Learning happens by constructing things. The instructional environment explains, situates, and invites experimentation with light, sound, movement, and accessible materials. Progress is personal and non-competitive. The tone stays curious and direct.
 
-## Future makerspace environments
+## Makerspace environments
 
-The virtual makerspace will eventually contain:
+The current map contains the following environments. Their educational roles describe the product vision, not implemented content:
 
 - Papelão — cardboard construction, joints, structures, and mechanisms.
 - Criatividade — creative exploration, ideation, and experimentation.
@@ -46,7 +46,7 @@ These references describe the product vision. They are not requests to copy a pr
 
 ## Long-term product direction
 
-The future application is intended to support:
+Individual spatial navigation, avatar-based exploration and desktop/mobile spatial usage are implemented. The following list records the full long-term direction, including features still pending:
 
 - Individual spatial navigation.
 - Avatar-based exploration.

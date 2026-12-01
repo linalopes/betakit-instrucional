@@ -6,7 +6,7 @@
 | Document | beta kit — um livro instrucional habitável |
 | Role | Software Architect |
 | Page | Project Foundation |
-| Version | 0.1.0 |
+| Original foundation version | 0.1.0 |
 | Source | Manual de Identidade Visual V1 |
 
 The manual is the authoritative brand reference. This document translates it into tokens and implementation rules. It does not redesign the brand. Tokens live in `src/styles/tokens.css`. Font loading lives in `src/styles/typography.css`. Future components must consume those tokens instead of copying hexadecimal values, font names, or measurements.
@@ -104,7 +104,7 @@ The official wordmark is “beta kit”: always lowercase, two words, Montserrat
 
 The tagline is CIRCUITOS PARA CONSTRUIR IDEIAS.
 
-`public/assets/brand/` is reserved for the official logo files. No logo file is included in Phase 01. Do not generate, reconstruct, or redraw the logo.
+`public/assets/brand/` is reserved for the official logo files. No official master logo file is present in the current repository; the application uses the existing typographic wordmark treatment. Do not generate, reconstruct, or redraw the logo.
 
 ## Spacing
 
@@ -164,7 +164,7 @@ The default shadow color is ink. Gold is the shadow color of yellow.
 | Base duration | 200ms |
 | Easing | `cubic-bezier(0.2, 0.9, 0.3, 1)` |
 
-The official button feels like a physical key. These rules are recorded for a later implementation. Phase 01 does not include a button component.
+The official button feels like a physical key. These rules govern the implemented controls and future components.
 
 - Resting state: straight corners, 3px ink border, 4px hard shadow.
 - Hover: the control rises 1px and the shadow grows. The manual does not define a third shadow size, so the tokens move from the 4px hard shadow to the 8px hard shadow.
@@ -182,7 +182,7 @@ The manual’s graphic elements are:
 - Rectangular color panels.
 - Yellow labels.
 
-The manual also records these interface patterns for later implementation:
+The manual also records these interface patterns; do not assume all variants are implemented:
 
 - Buttons: primary, secondary, and outline; small, medium, and large. The manual does not publish pixel sizes for those three sizes.
 - Chips: uppercase labels.
