@@ -1,0 +1,97 @@
+/*
+ * beta kit design tokens
+ * Source: Manual de Identidade Visual V1
+ * Components must use these tokens instead of raw values.
+ */
+
+:root {
+	/* Primitive colors */
+	--color-purple: #6D18FF;
+	--color-blue: #0254FF;
+	--color-yellow: #FAD01D;
+	--color-gold: #E8C223;
+	--color-paper: #EEEADE;
+	--color-white: #FFFFFF;
+	--color-gray: #3E3C44;
+	--color-ink: #0D0E12;
+
+	/* Semantic colors */
+	--color-bg-brand: var(--color-purple);
+	--color-bg-accent: var(--color-blue);
+	--color-bg-highlight: var(--color-yellow);
+	--color-bg-editorial: var(--color-paper);
+	--color-fg: var(--color-gray);
+	--color-fg-strong: var(--color-ink);
+	--color-fg-on-brand: var(--color-white);
+	--color-fg-on-accent: var(--color-white);
+	--color-fg-on-highlight: var(--color-ink);
+	--color-fg-on-editorial: var(--color-gray);
+	--color-border: var(--color-ink);
+	--color-shadow: var(--color-ink);
+	--color-shadow-highlight: var(--color-gold);
+
+	/* Typography */
+	--font-display: "Virgil", cursive;
+	--font-wordmark: "Montserrat", sans-serif;
+	--font-subheading: "Montserrat", sans-serif;
+	--font-body: "Montserrat", sans-serif;
+	--font-label: "Montserrat Alternates", "Montserrat", sans-serif;
+
+	--text-display-xl: 80px;
+	--text-display-lg: 56px;
+	--text-display-md: 40px;
+	--text-heading-lg: 44px;
+	--text-heading-md: 32px;
+	--text-heading-sm: 24px;
+	--text-body-lg: 20px;
+	--text-body-md: 16px;
+	--text-body-sm: 14px;
+
+	--leading-none: 1;
+	--leading-tight: 1.15;
+	--leading-body: 1.45;
+
+	--weight-regular: 400;
+	--weight-bold: 700;
+
+	/*
+	 * The manual requires uppercase labels with letter-spacing and does not
+	 * publish a numeric tracking value. This is a provisional default.
+	 */
+	--tracking-label: 0.08em;
+
+	/* Spacing. Original token numbers are preserved. */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-8: 48px;
+	--space-10: 64px;
+	--space-12: 80px;
+	--space-16: 120px;
+
+	/* Geometry. Only the two official radii. */
+	--radius-none: 0;
+	--radius-pill: 999px;
+
+	/* Borders */
+	--stroke-1: 2px;
+	--stroke-2: 4px;
+	--stroke-thick: 6px;
+	--stroke-button: 3px;
+
+	/* Shadows. No blur and no transparency. */
+	--shadow-hard: 8px 8px 0 var(--color-shadow);
+	--shadow-hard-sm: 4px 4px 0 var(--color-shadow);
+	--shadow-highlight: 8px 8px 0 var(--color-shadow-highlight);
+	--shadow-highlight-sm: 4px 4px 0 var(--color-shadow-highlight);
+
+	/* Motion */
+	--motion-duration-fast: 120ms;
+	--motion-duration-base: 200ms;
+	--motion-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+	--motion-hover-offset: -1px;
+	--motion-press-offset: 4px;
+}

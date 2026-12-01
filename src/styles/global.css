@@ -1,0 +1,11 @@
+@import "./tokens.css";
+@import "./typography.css";
+
+html {
+	background-color: var(--color-bg-editorial);
+	color: var(--color-fg);
+	font-family: var(--font-body);
+	font-size: var(--text-body-md);
+	font-weight: var(--weight-regular);
+	line-height: var(--leading-body);
+}

@@ -1,0 +1,23 @@
+# Agent instructions
+
+These rules apply to every coding agent working in this repository.
+
+- Implement only the explicitly requested scope.
+- Never anticipate future development phases.
+- Keep changes small and independently reviewable.
+- Avoid speculative features.
+- Minimize unnecessary dependencies and tool calls.
+- Preserve the official beta kit design system described in `docs/design-system.md` and `src/styles/tokens.css`.
+- Do not invent product interfaces without an explicit design brief.
+- Do not generate spatial artwork or Tiled maps.
+- Do not modify externally authored spatial assets without authorization.
+- Preserve Markdown as the editorial source of truth.
+- Keep spatial design, editorial content, and software engineering independent.
+- Use Brazilian Portuguese (`pt-BR`) for user-facing content.
+- Use English for source code, technical identifiers, technical documentation, and Git commit messages.
+- Maintain a static-first architecture.
+- Stop after completing the requested phase.
+
+The official product name is “beta kit”. The project subtitle is “um livro instrucional habitável”. The official tagline is “CIRCUITOS PARA CONSTRUIR IDEIAS”.
+
+Do not add React, SvelteKit, Tailwind CSS, or a third-party UI component library. Do not initialize Phaser, Content Collections, persistence, or testing tools until a prompt asks for that phase.
