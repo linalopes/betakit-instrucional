@@ -52,6 +52,20 @@ Collision rectangles come from the Collisions object layer, including objects on
 
 At fitted zoom the camera does not follow. When zoomed in, it eases toward the avatar unless the participant has panned, pinched, or used the wheel. The next walking key resumes following. Enquadrar mapa fits the whole map and does not move the avatar. Portrait orientation, window blur, and a hidden document clear held keys. Touch does not move the avatar.
 
+### Rooms
+
+Room Zones and Spawn Points are read from the runtime map, including hidden object layers. A zone may be an axis-aligned rectangle or a polygon. Polygon points are offsets from the Tiled object position and are tested in world space. The zone’s bounding rectangle is used only to frame the camera. Zones whose `room` property is `jardim` are one outdoor environment and do not receive a room frame. Other room ids are indoor destinations. Each indoor room is matched to the Spawn Points object with the same `room` value.
+
+The makerspace keeps three separate facts: the indoor or outdoor place under the avatar’s feet, the camera mode (`overview` or `room`), and the focused room. The camera view does not decide where the avatar is. On entry the avatar uses the default spawn and the camera shows the fitted map. The garden does not frame itself.
+
+Walking into an indoor zone frames that room over 400 ms. The foot must stay in the new place for 200 ms, and a focused room keeps a 24 px margin, so a doorway does not retrigger the camera. Walking into another indoor room frames the new room. Walking outside restores the overview with the same camera move. The avatar is not teleported.
+
+A click or tap in overview, on a room floor or on the plaque whose text matches the room title, enters that room directly. The gesture is ignored when it drags, pinches, or uses more than one finger. The entry checks the room spawn with the existing footprint. An invalid spawn is reported and the avatar stays put. A valid entry clears held keys, fades to the brand purple for 150 ms, places the existing avatar on the spawn, applies its facing, frames the room, and fades back in for 150 ms.
+
+Room framing fits the room bounds plus a 24 px margin inside the viewport, leaving room for the top bar and the camera buttons. The map is not stretched. That zoom may pass the overview maximum of four times the fitted zoom. Manual zoom can then go four times beyond the room frame. The room frame does not follow the avatar. A closer manual zoom follows again. The avatar can still walk through doors.
+
+“mapa geral”, Escape, and Enquadrar mapa restore the fitted overview and keep the avatar’s position and facing. If the avatar is still inside that room, the camera stays in overview until the participant selects a room or crosses into a different indoor zone. Leaving and entering the same room frames it again. `prefers-reduced-motion` makes the camera move and the fade immediate. Portrait blocks room changes. A resize reframes the current room when the participant has not panned or zoomed it by hand.
+
 ## Editorial content
 
 Educational content will be authored primarily in Markdown. Content production stays independent of application programming and spatial design. Astro Content Collections will be introduced when the editorial architecture is implemented. They are not installed now.
@@ -80,7 +94,7 @@ User-facing content is Brazilian Portuguese (`pt-BR`). Source code and technical
 |---|---|
 | Astro application shell | Installed. Static output. `/` is the entry cover. `/avatar/` is the customization editor. `/map/` is the spatial view. |
 | Svelte interface | `MapViewer.svelte` mounts the map and the three camera buttons in the browser. |
-| Phaser spatial engine | Phaser 4.2.1 renders the prepared map and the participant avatar in `src/map/createMakerspaceGame.ts`. The canvas uses `Scale.RESIZE`. The camera fits, zooms, and pans the world, and follows the avatar while zoomed in. Touch input is enabled explicitly. It is created only in the browser. |
+| Phaser spatial engine | Phaser 4.2.1 renders the prepared map and the participant avatar in `src/map/createMakerspaceGame.ts`. The canvas uses `Scale.RESIZE`. The camera fits, zooms, pans, follows while zoomed in, and frames indoor rooms. Touch input is enabled explicitly. It is created only in the browser. |
 | TypeScript | Strict mode, through `astro/tsconfigs/strict`. |
 | Tiled spatial assets | Source in `design/tiled/production/`. Runtime copy in generated `public/maps/`. |
 | Avatar assets | Source in `design/avatars/production/`. Runtime copy in generated `public/avatars/`. Composition in `src/avatar/`. |
@@ -105,4 +119,4 @@ These are boundaries for later work. Phase 01 does not add packages, modules, or
 
 ## Current boundaries
 
-The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. A zoomed camera follows the avatar until the participant moves the view manually. Avatar composition is available at `/avatar-preview/` and in the participant editor at `/avatar/`. The makerspace registers that avatar and walks it with the keyboard against the Collisions layer. There is no room detection, touch movement, content collection, permanent profile store, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view. Manual zoom reaches four times that view, and a room frame may go closer. A zoomed overview follows the avatar until the participant moves the view manually. Indoor rooms are framed from Room Zones. The garden stays in the overview. Avatar composition is available at `/avatar-preview/` and in the participant editor at `/avatar/`. The makerspace registers that avatar and walks it with the keyboard against the Collisions layer. There is no touch movement, content collection, permanent profile store, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.

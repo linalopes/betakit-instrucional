@@ -56,6 +56,7 @@ export class AvatarPresence {
 	private facing: string;
 	private moving = false;
 	private hadInput = false;
+	private suspended = false;
 	private removed = false;
 
 	constructor(
@@ -129,6 +130,33 @@ export class AvatarPresence {
 		});
 	}
 
+	suspend(): void {
+		this.suspended = true;
+		this.held.clear();
+		this.hadInput = false;
+		this.moving = false;
+		this.play(false);
+	}
+
+	resume(): void {
+		this.suspended = false;
+		this.held.clear();
+		this.hadInput = false;
+	}
+
+	place(x: number, y: number, facing: string): void {
+		if (this.removed) {
+			return;
+		}
+
+		this.held.clear();
+		this.hadInput = false;
+		this.facing = facing;
+		this.moving = false;
+		this.sprite.setPosition(x, y);
+		this.play(false);
+	}
+
 	pose(): AvatarPose {
 		return {
 			x: this.sprite.x,
@@ -145,7 +173,7 @@ export class AvatarPresence {
 
 		const active = this.navigationActive();
 
-		if (!active) {
+		if (!active || this.suspended) {
 			this.held.clear();
 			this.hadInput = false;
 		}
@@ -158,7 +186,7 @@ export class AvatarPresence {
 		);
 		const hasInput = input.x !== 0 || input.y !== 0;
 
-		if (hasInput && !this.hadInput) {
+		if (hasInput && !this.hadInput && !this.suspended) {
 			this.camera.resumeFollow();
 		}
 
@@ -208,6 +236,7 @@ export class AvatarPresence {
 	private navigationActive(): boolean {
 		return (
 			!this.removed &&
+			!this.suspended &&
 			!portraitViewport() &&
 			document.visibilityState === 'visible' &&
 			document.hasFocus() &&

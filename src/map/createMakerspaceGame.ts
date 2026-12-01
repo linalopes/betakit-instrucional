@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import type { ParticipantAvatar } from '../avatar/participant';
 import { AvatarPresence, type AvatarPose } from './avatarPresence';
+import { readCollisions } from './avatarMotion';
+import { readRoomCatalog, roomAtPointer, type RoomBounds, type RoomCatalog } from './rooms';
+import { SpatialNavigator, WALK_TRANSITION_MS, type SpatialView } from './spatialNavigation';
 
 export type MapManifest = {
 	mapUrl: string;
@@ -56,7 +59,11 @@ type MapHooks = {
 	onReady: () => void;
 	onError: (detail: string) => void;
 	onCameraChange: (availability: CameraAvailability) => void;
+	onSpatialChange: (view: SpatialView) => void;
+	onCover: (apply: () => void) => void;
 };
+
+export type { SpatialView };
 
 export type MakerspaceSession = {
 	zoomIn: () => void;
@@ -66,12 +73,16 @@ export type MakerspaceSession = {
 	destroy: () => void;
 };
 
-/** Maximum zoom as a multiple of the fitted zoom. Adjust after review. */
+/** Maximum manual zoom as a multiple of the fitted view, and of a room frame. */
 const MAX_ZOOM_FACTOR = 4;
 const BUTTON_ZOOM_FACTOR = 1.25;
 const WHEEL_ZOOM_SENSITIVITY = 0.0015;
 const DRAG_THRESHOLD = 4;
 const FOLLOW_RESPONSE = 8;
+/** World-pixel padding around a room when the camera frames it. */
+const ROOM_FRAME_MARGIN = 24;
+const FRAME_EDGE = 16;
+const FRAME_CONTROL = 56;
 
 type Gesture = 'idle' | 'drag' | 'pinch';
 
@@ -80,7 +91,31 @@ type HeldView = {
 	fitted: boolean;
 	centerX: number;
 	centerY: number;
+	roomFramed: boolean;
 };
+
+type CameraFrame = {
+	zoom: number;
+	centerX: number;
+	centerY: number;
+};
+
+type CameraAnim = {
+	key: string;
+	from: CameraFrame;
+	to: CameraFrame;
+	started: number;
+	duration: number;
+};
+
+type PointerHooks = {
+	onSelect: (x: number, y: number) => void;
+	onHover: (x: number, y: number) => void;
+};
+
+function reducedMotion(): boolean {
+	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 function portraitViewport(): boolean {
 	return window.matchMedia('(orientation: portrait)').matches;
@@ -120,6 +155,15 @@ class MapCamera {
 	private listening = false;
 	private heldView: HeldView | null = null;
 	private followSuspended = false;
+	private followHeld = false;
+	private mode: 'overview' | 'room' = 'overview';
+	private userAdjusted = false;
+	private roomBounds: RoomBounds | null = null;
+	private roomCeiling = 0;
+	private anim: CameraAnim | null = null;
+	private pointerHooks: PointerHooks | null = null;
+	private tapPointerId = -1;
+	private multiTouch = false;
 
 	constructor(
 		private readonly scene: Phaser.Scene,
@@ -139,8 +183,8 @@ class MapCamera {
 		this.scene.input.on('pointerdown', this.onPointerDown);
 		this.scene.input.on('pointermove', this.onPointerMove);
 		this.scene.input.on('pointerup', this.onPointerUp);
-		this.scene.input.on('pointerupoutside', this.onPointerUp);
-		this.scene.input.on('gameout', this.onPointerUp);
+		this.scene.input.on('pointerupoutside', this.onPointerCancel);
+		this.scene.input.on('gameout', this.onPointerCancel);
 		this.scene.input.on('wheel', this.onWheel);
 		this.scene.scale.on('resize', this.onResize);
 		this.listening = true;
@@ -156,24 +200,33 @@ class MapCamera {
 		this.gesture = 'idle';
 		this.heldView = null;
 		this.followSuspended = false;
+		this.anim = null;
+		this.scene.game.canvas.style.cursor = '';
 		this.scene.input.off('pointerdown', this.onPointerDown);
 		this.scene.input.off('pointermove', this.onPointerMove);
 		this.scene.input.off('pointerup', this.onPointerUp);
-		this.scene.input.off('pointerupoutside', this.onPointerUp);
-		this.scene.input.off('gameout', this.onPointerUp);
+		this.scene.input.off('pointerupoutside', this.onPointerCancel);
+		this.scene.input.off('gameout', this.onPointerCancel);
 		this.scene.input.off('wheel', this.onWheel);
 		this.scene.scale.off('resize', this.onResize);
 	}
 
+	setPointerHooks(hooks: PointerHooks): void {
+		this.pointerHooks = hooks;
+	}
+
 	zoomIn(): void {
+		this.noteAdjusted();
 		this.zoomBy(BUTTON_ZOOM_FACTOR);
 	}
 
 	zoomOut(): void {
+		this.noteAdjusted();
 		this.zoomBy(1 / BUTTON_ZOOM_FACTOR);
 	}
 
 	fitMap(): void {
+		this.anim = null;
 		const camera = this.scene.cameras.main;
 		this.updateLimits(camera.width, camera.height);
 
@@ -187,18 +240,103 @@ class MapCamera {
 		this.publish();
 	}
 
+	holdFollow(): void {
+		this.followHeld = true;
+		this.followSuspended = true;
+	}
+
+	walkToRoom(bounds: RoomBounds): void {
+		this.mode = 'room';
+		this.userAdjusted = false;
+		this.followHeld = false;
+		this.followSuspended = true;
+		this.roomBounds = bounds;
+		const frame = this.composeRoomFrame();
+		this.roomCeiling = frame.zoom;
+		this.refreshMax();
+		this.startAnim(`room:${bounds.x}:${bounds.y}:${bounds.width}:${bounds.height}`, frame);
+	}
+
+	walkToOverview(): void {
+		this.mode = 'overview';
+		this.userAdjusted = false;
+		this.followHeld = false;
+		this.roomBounds = null;
+		this.roomCeiling = 0;
+		this.refreshMax();
+		this.startAnim('overview', this.composeOverviewFrame());
+	}
+
+	showRoom(bounds: RoomBounds): void {
+		this.anim = null;
+		this.mode = 'room';
+		this.userAdjusted = false;
+		this.followHeld = false;
+		this.followSuspended = true;
+		this.roomBounds = bounds;
+		const frame = this.composeRoomFrame();
+		this.roomCeiling = frame.zoom;
+		this.refreshMax();
+		this.applyFrame(frame);
+	}
+
+	showOverview(): void {
+		this.mode = 'overview';
+		this.userAdjusted = false;
+		this.followHeld = false;
+		this.roomBounds = null;
+		this.roomCeiling = 0;
+		this.refreshMax();
+		this.fitMap();
+	}
+
+	updateFrame(): void {
+		const anim = this.anim;
+
+		if (!anim) {
+			return;
+		}
+
+		const t = anim.duration <= 0 ? 1 : Math.min(1, (performance.now() - anim.started) / anim.duration);
+		const eased = t * t * (3 - 2 * t);
+		this.applyFrame({
+			zoom: anim.from.zoom + (anim.to.zoom - anim.from.zoom) * eased,
+			centerX: anim.from.centerX + (anim.to.centerX - anim.from.centerX) * eased,
+			centerY: anim.from.centerY + (anim.to.centerY - anim.from.centerY) * eased,
+		});
+
+		if (t >= 1) {
+			this.anim = null;
+			this.refreshMax();
+		}
+	}
+
 	resumeFollow(): void {
+		const camera = this.scene.cameras.main;
+
+		if (this.mode === 'room' && camera.zoomX <= this.roomCeiling * 1.05) {
+			return;
+		}
+
 		this.followSuspended = false;
 	}
 
 	follow(worldX: number, worldY: number, delta: number): void {
-		if (this.followSuspended || portraitViewport() || this.gesture !== 'idle') {
+		if (this.followHeld || this.anim || portraitViewport() || this.gesture !== 'idle') {
 			return;
 		}
 
 		const camera = this.scene.cameras.main;
 
-		if (this.isFitted(camera.zoomX) || camera.width < 1 || camera.height < 1) {
+		if (this.mode === 'room') {
+			if (!this.userAdjusted || this.followSuspended || camera.zoomX <= this.roomCeiling * 1.05) {
+				return;
+			}
+		} else if (this.followSuspended || this.isFitted(camera.zoomX) || camera.width < 1 || camera.height < 1) {
+			return;
+		}
+
+		if (camera.width < 1 || camera.height < 1) {
 			return;
 		}
 
@@ -212,21 +350,17 @@ class MapCamera {
 	}
 
 	private zoomBy(factor: number): void {
+		this.anim = null;
 		const camera = this.scene.cameras.main;
 		this.zoomAround(camera.zoomX * factor, camera.width / 2, camera.height / 2);
 	}
 
-	private readonly onPointerDown = (): void => {
+	private readonly onPointerDown = (pointer: Phaser.Input.Pointer): void => {
 		const pointers = this.downPointers();
 
 		if (pointers.length >= 2) {
+			this.multiTouch = true;
 			this.beginPinch(pointers[0], pointers[1]);
-			return;
-		}
-
-		const pointer = pointers[0];
-
-		if (!pointer) {
 			return;
 		}
 
@@ -234,12 +368,15 @@ class MapCamera {
 		this.lastX = pointer.x;
 		this.lastY = pointer.y;
 		this.dragDistance = 0;
+		this.tapPointerId = pointer.id;
 	};
 
-	private readonly onPointerMove = (): void => {
+	private readonly onPointerMove = (pointer: Phaser.Input.Pointer): void => {
 		const pointers = this.downPointers();
 
 		if (pointers.length >= 2) {
+			this.multiTouch = true;
+
 			if (this.gesture !== 'pinch') {
 				this.beginPinch(pointers[0], pointers[1]);
 				return;
@@ -249,43 +386,47 @@ class MapCamera {
 			return;
 		}
 
-		const pointer = pointers[0];
-
-		if (this.gesture !== 'drag' || !pointer) {
+		if (this.gesture !== 'drag') {
+			this.hover(pointer);
 			return;
 		}
 
-		const dx = pointer.x - this.lastX;
-		const dy = pointer.y - this.lastY;
+		const active = pointers[0];
+
+		if (!active) {
+			return;
+		}
+
+		const dx = active.x - this.lastX;
+		const dy = active.y - this.lastY;
 		this.dragDistance += Math.hypot(dx, dy);
 
 		if (this.dragDistance < DRAG_THRESHOLD) {
+			this.hover(active);
 			return;
 		}
 
+		this.anim = null;
+		this.noteAdjusted();
 		this.suspendFollow();
 		this.panBy(dx, dy);
-		this.lastX = pointer.x;
-		this.lastY = pointer.y;
+		this.lastX = active.x;
+		this.lastY = active.y;
 	};
 
-	private readonly onPointerUp = (): void => {
-		const pointers = this.downPointers();
+	private readonly onPointerUp = (pointer: Phaser.Input.Pointer): void => {
+		const select = this.consumeTap(pointer);
+		this.settlePointers();
 
-		if (pointers.length >= 2) {
-			this.beginPinch(pointers[0], pointers[1]);
-			return;
+		if (select && this.mode === 'overview' && !this.anim) {
+			this.pointerHooks?.onSelect(select.x, select.y);
 		}
+	};
 
-		if (pointers.length === 1) {
-			this.gesture = 'drag';
-			this.lastX = pointers[0].x;
-			this.lastY = pointers[0].y;
-			this.dragDistance = 0;
-			return;
-		}
-
-		this.gesture = 'idle';
+	private readonly onPointerCancel = (): void => {
+		this.tapPointerId = -1;
+		this.settlePointers();
+		this.scene.game.canvas.style.cursor = '';
 	};
 
 	private readonly onWheel = (
@@ -300,6 +441,8 @@ class MapCamera {
 			return;
 		}
 
+		this.anim = null;
+		this.noteAdjusted();
 		this.suspendFollow();
 		this.zoomAround(
 			this.scene.cameras.main.zoomX * Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY),
@@ -321,13 +464,13 @@ class MapCamera {
 			if (!this.heldView) {
 				this.heldView = {
 					zoom: camera.zoomX,
-					fitted: this.isFitted(camera.zoomX) || previousWidth < 1 || previousHeight < 1,
+					fitted: this.mode === 'overview' && (this.isFitted(camera.zoomX) || previousWidth < 1 || previousHeight < 1),
 					centerX: camera.scrollX + previousWidth / 2,
 					centerY: camera.scrollY + previousHeight / 2,
+					roomFramed: this.mode === 'room' && !this.userAdjusted,
 				};
 			}
 
-			this.applyHeld();
 			return;
 		}
 
@@ -335,6 +478,11 @@ class MapCamera {
 			const held = this.heldView;
 			this.heldView = null;
 			this.updateLimits(camera.width, camera.height);
+
+			if (held.roomFramed && this.mode === 'room' && this.roomBounds) {
+				this.reframeRoom();
+				return;
+			}
 
 			if (held.fitted) {
 				this.fitMap();
@@ -349,11 +497,27 @@ class MapCamera {
 			return;
 		}
 
+		this.updateLimits(camera.width, camera.height);
+
+		if (this.anim) {
+			this.anim.to = this.anim.key === 'overview' ? this.composeOverviewFrame() : this.composeRoomFrame();
+
+			if (this.anim.key !== 'overview') {
+				this.roomCeiling = this.anim.to.zoom;
+				this.refreshMax();
+			}
+
+			return;
+		}
+
+		if (this.mode === 'room' && !this.userAdjusted && this.roomBounds) {
+			this.reframeRoom();
+			return;
+		}
+
 		const wasFitted = this.isFitted(camera.zoomX);
 		const centerX = camera.scrollX + previousWidth / 2;
 		const centerY = camera.scrollY + previousHeight / 2;
-
-		this.updateLimits(camera.width, camera.height);
 
 		if (wasFitted || previousWidth < 1 || previousHeight < 1) {
 			this.fitMap();
@@ -368,26 +532,180 @@ class MapCamera {
 		this.publish();
 	};
 
-	private applyHeld(): void {
-		const held = this.heldView;
+	private reframeRoom(): void {
+		if (!this.roomBounds) {
+			return;
+		}
+
+		this.anim = null;
+		this.userAdjusted = false;
+		const frame = this.composeRoomFrame();
+		this.roomCeiling = frame.zoom;
+		this.refreshMax();
+		this.applyFrame(frame);
+	}
+
+	private startAnim(key: string, frame: CameraFrame): void {
+		if (this.anim?.key === key) {
+			this.anim.to = frame;
+			return;
+		}
+
+		const duration = reducedMotion() ? 0 : WALK_TRANSITION_MS;
+		this.anim = {
+			key,
+			from: this.currentFrame(),
+			to: frame,
+			started: performance.now(),
+			duration,
+		};
+
+		if (duration === 0) {
+			this.applyFrame(frame);
+			this.anim = null;
+			this.refreshMax();
+		}
+	}
+
+	private currentFrame(): CameraFrame {
 		const camera = this.scene.cameras.main;
+		return {
+			zoom: camera.zoomX,
+			centerX: camera.scrollX + camera.width / 2,
+			centerY: camera.scrollY + camera.height / 2,
+		};
+	}
 
-		if (!held) {
-			return;
-		}
-
+	private composeOverviewFrame(): CameraFrame {
+		const camera = this.scene.cameras.main;
 		this.updateLimits(camera.width, camera.height);
+		return {
+			zoom: this.fitZoom,
+			centerX: this.worldWidth / 2,
+			centerY: this.worldHeight / 2,
+		};
+	}
 
-		if (held.fitted) {
-			this.fitMap();
-			return;
+	private composeRoomFrame(): CameraFrame {
+		const camera = this.scene.cameras.main;
+		this.updateLimits(camera.width, camera.height);
+		const bounds = this.roomBounds;
+
+		if (!bounds || camera.width < 1 || camera.height < 1) {
+			return this.composeOverviewFrame();
 		}
 
-		camera.setZoom(this.clampZoom(held.zoom));
-		camera.scrollX = held.centerX - camera.width / 2;
-		camera.scrollY = held.centerY - camera.height / 2;
+		const rect = {
+			x: bounds.x - ROOM_FRAME_MARGIN,
+			y: bounds.y - ROOM_FRAME_MARGIN,
+			width: bounds.width + ROOM_FRAME_MARGIN * 2,
+			height: bounds.height + ROOM_FRAME_MARGIN * 2,
+		};
+		const width = camera.width;
+		const height = camera.height;
+		const inset = this.frameInset(width, height);
+		const usableWidth = Math.max(1, width - inset.left - inset.right);
+		const usableHeight = Math.max(1, height - inset.top - inset.bottom);
+		const zoomFull = Math.min(width / rect.width, height / rect.height);
+		const zoomInset = Math.min(usableWidth / rect.width, usableHeight / rect.height);
+		const zoom = zoomInset >= this.fitZoom ? zoomInset : Math.max(this.fitZoom, zoomFull);
+		const fittedToInset = zoomInset >= this.fitZoom;
+		const screenX = fittedToInset ? inset.left + usableWidth / 2 : width / 2;
+		const screenY = fittedToInset ? inset.top + usableHeight / 2 : height / 2;
+		const roomCenterX = rect.x + rect.width / 2;
+		const roomCenterY = rect.y + rect.height / 2;
+
+		return {
+			zoom,
+			centerX: roomCenterX - (screenX - width / 2) / zoom,
+			centerY: roomCenterY - (screenY - height / 2) / zoom,
+		};
+	}
+
+	private frameInset(_width: number, height: number): { top: number; right: number; bottom: number; left: number } {
+		let top = FRAME_EDGE + FRAME_CONTROL;
+		let bottom = FRAME_EDGE + FRAME_CONTROL;
+
+		if (top + bottom > height * 0.45) {
+			top = height * 0.12;
+			bottom = height * 0.12;
+		}
+
+		return { top, right: FRAME_EDGE, bottom, left: FRAME_EDGE };
+	}
+
+	private applyFrame(frame: CameraFrame): void {
+		const camera = this.scene.cameras.main;
+		camera.setZoom(this.clampZoom(frame.zoom));
+		camera.scrollX = frame.centerX - camera.width / 2;
+		camera.scrollY = frame.centerY - camera.height / 2;
 		this.clampScroll();
 		this.publish();
+	}
+
+	private consumeTap(pointer: Phaser.Input.Pointer): { x: number; y: number } | null {
+		const eligible =
+			this.gesture === 'drag' &&
+			this.dragDistance < DRAG_THRESHOLD &&
+			!this.multiTouch &&
+			pointer.id === this.tapPointerId;
+		this.tapPointerId = -1;
+
+		if (!eligible) {
+			return null;
+		}
+
+		return this.screenToWorld(pointer.x, pointer.y);
+	}
+
+	private settlePointers(): void {
+		const pointers = this.downPointers();
+
+		if (pointers.length >= 2) {
+			this.beginPinch(pointers[0], pointers[1]);
+			return;
+		}
+
+		if (pointers.length === 1) {
+			this.gesture = 'drag';
+			this.lastX = pointers[0].x;
+			this.lastY = pointers[0].y;
+			this.dragDistance = DRAG_THRESHOLD;
+			this.tapPointerId = -1;
+			return;
+		}
+
+		this.gesture = 'idle';
+		this.multiTouch = false;
+	}
+
+	private hover(pointer: Phaser.Input.Pointer): void {
+		if (!this.pointerHooks) {
+			return;
+		}
+
+		if (this.mode !== 'overview') {
+			this.scene.game.canvas.style.cursor = '';
+			return;
+		}
+
+		const world = this.screenToWorld(pointer.x, pointer.y);
+		this.pointerHooks.onHover(world.x, world.y);
+	}
+
+	private screenToWorld(screenX: number, screenY: number): { x: number; y: number } {
+		const camera = this.scene.cameras.main;
+		const zoom = camera.zoomX || 1;
+		return {
+			x: camera.scrollX + camera.width / 2 - camera.width / (2 * zoom) + screenX / zoom,
+			y: camera.scrollY + camera.height / 2 - camera.height / (2 * zoom) + screenY / zoom,
+		};
+	}
+
+	private noteAdjusted(): void {
+		if (this.mode === 'room') {
+			this.userAdjusted = true;
+		}
 	}
 
 	private isFitted(zoom: number): boolean {
@@ -399,6 +717,8 @@ class MapCamera {
 	}
 
 	private beginPinch(first: Phaser.Input.Pointer, second: Phaser.Input.Pointer): void {
+		this.anim = null;
+		this.noteAdjusted();
 		this.suspendFollow();
 		this.gesture = 'pinch';
 		this.pinchDistance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
@@ -480,11 +800,13 @@ class MapCamera {
 	}
 
 	private clampZoom(value: number): number {
+		const cap = Math.max(this.maxZoom, this.anim?.from.zoom ?? 0, this.anim?.to.zoom ?? 0);
+
 		if (!Number.isFinite(value)) {
 			return this.fitZoom;
 		}
 
-		return Math.min(this.maxZoom, Math.max(this.fitZoom, value));
+		return Math.min(cap, Math.max(this.fitZoom, value));
 	}
 
 	private updateLimits(width: number, height: number): void {
@@ -495,7 +817,13 @@ class MapCamera {
 		}
 
 		this.fitZoom = Math.min(width / this.worldWidth, height / this.worldHeight);
-		this.maxZoom = this.fitZoom * MAX_ZOOM_FACTOR;
+		this.refreshMax();
+	}
+
+	private refreshMax(): void {
+		const overview = this.fitZoom * MAX_ZOOM_FACTOR;
+		const roomCap = this.mode === 'room' ? this.roomCeiling * MAX_ZOOM_FACTOR : 0;
+		this.maxZoom = Math.max(overview, roomCap);
 	}
 
 	private downPointers(): Phaser.Input.Pointer[] {
@@ -521,6 +849,7 @@ class MakerspaceScene extends Phaser.Scene {
 	private failed = false;
 	private cameraControl: MapCamera | undefined;
 	private avatar: AvatarPresence | undefined;
+	private spatial: SpatialNavigator | undefined;
 
 	constructor(
 		private readonly manifest: MapManifest,
@@ -528,6 +857,7 @@ class MakerspaceScene extends Phaser.Scene {
 		private readonly hooks: MapHooks,
 		private readonly registerCamera: (camera: MapCamera) => void,
 		private readonly registerAvatar: (avatar: AvatarPresence) => void,
+		private readonly registerSpatial: (spatial: SpatialNavigator) => void,
 	) {
 		super('makerspace');
 	}
@@ -618,8 +948,18 @@ class MakerspaceScene extends Phaser.Scene {
 				this.cameraControl,
 			);
 			this.registerAvatar(this.avatar);
+			const catalog = this.mountRooms(mapData, worldWidth, worldHeight);
+			this.cameraControl.setPointerHooks({
+				onSelect: (x, y) => {
+					this.spatial?.select(roomAtPointer(catalog, x, y));
+				},
+				onHover: (x, y) => {
+					this.game.canvas.style.cursor = roomAtPointer(catalog, x, y) ? 'pointer' : '';
+				},
+			});
 			this.events.once('shutdown', () => {
 				this.cameraControl?.stop();
+				this.spatial?.destroy();
 				this.avatar?.destroy();
 			});
 			this.hooks.onReady();
@@ -629,8 +969,55 @@ class MakerspaceScene extends Phaser.Scene {
 		}
 	}
 
-	update(_time: number, delta: number): void {
+	update(time: number, delta: number): void {
 		this.avatar?.update(delta);
+		const pose = this.avatar?.pose();
+
+		if (pose) {
+			this.spatial?.update(pose.x, pose.y, time);
+		}
+
+		this.cameraControl?.updateFrame();
+	}
+
+	private mountRooms(mapData: unknown, worldWidth: number, worldHeight: number): RoomCatalog {
+		const catalog = readRoomCatalog(mapData, this.participant.manifest.directionOrder);
+
+		for (const issue of catalog.unsupported) {
+			console.warn(`Unsupported room object ${issue.name} (${issue.id}): ${issue.reason}`);
+		}
+
+		for (const warning of catalog.warnings) {
+			console.warn(warning);
+		}
+
+		const camera = this.cameraControl;
+		const avatar = this.avatar;
+
+		if (!camera || !avatar) {
+			throw new Error('The makerspace camera is not ready.');
+		}
+
+		this.spatial = new SpatialNavigator(
+			catalog,
+			readCollisions(mapData).rects,
+			worldWidth,
+			worldHeight,
+			camera,
+			avatar,
+			this.hooks.onCover,
+			(view) => {
+				if (view.mode === 'room') {
+					this.game.canvas.style.cursor = '';
+				}
+
+				this.hooks.onSpatialChange(view);
+			},
+		);
+		const pose = avatar.pose();
+		this.spatial.seed(pose.x, pose.y, this.time.now);
+		this.registerSpatial(this.spatial);
+		return catalog;
 	}
 
 	private fail(detail: string): void {
@@ -730,6 +1117,7 @@ export function createMakerspaceGame(
 ): MakerspaceSession {
 	let camera: MapCamera | undefined;
 	let avatar: AvatarPresence | undefined;
+	let spatial: SpatialNavigator | undefined;
 	const scene = new MakerspaceScene(
 		manifest,
 		participant,
@@ -739,6 +1127,9 @@ export function createMakerspaceGame(
 		},
 		(created) => {
 			avatar = created;
+		},
+		(created) => {
+			spatial = created;
 		},
 	);
 	const background = readTokenColor(parent, '--color-purple');
@@ -769,10 +1160,11 @@ export function createMakerspaceGame(
 	return {
 		zoomIn: () => camera?.zoomIn(),
 		zoomOut: () => camera?.zoomOut(),
-		fitMap: () => camera?.fitMap(),
+		fitMap: () => spatial?.showOverview(),
 		getAvatarPose: () => avatar?.pose() ?? null,
 		destroy: () => {
 			camera?.stop();
+			spatial?.destroy();
 			avatar?.destroy();
 			game.destroy(true);
 		},

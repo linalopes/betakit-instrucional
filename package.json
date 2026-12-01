@@ -1,7 +1,7 @@
 {
   "name": "betakit-instrucional",
   "type": "module",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "engines": {
     "node": ">=22.23.4"
   },

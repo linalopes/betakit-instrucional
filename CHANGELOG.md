@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 — Room entry and camera framing
+
+- Framed indoor rooms from the Room Zones layer, including the Copa / Cozinha polygon, while walking.
+- Added direct room entry from a click or tap, and a return to the overview that keeps the avatar in place.
+
 ## 0.5.3 — Avatar movement and collisions
 
 - Placed the participant's avatar in the makerspace at the default spawn.
