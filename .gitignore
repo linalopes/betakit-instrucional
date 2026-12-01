@@ -33,5 +33,9 @@ pnpm-debug.log*
 # macOS
 .DS_Store
 
+# local interpreter caches
+**/__pycache__/
+*.pyc
+
 # editor
 .idea/
