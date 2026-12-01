@@ -71,6 +71,17 @@ const DRAG_THRESHOLD = 4;
 
 type Gesture = 'idle' | 'drag' | 'pinch';
 
+type HeldView = {
+	zoom: number;
+	fitted: boolean;
+	centerX: number;
+	centerY: number;
+};
+
+function portraitViewport(): boolean {
+	return window.matchMedia('(orientation: portrait)').matches;
+}
+
 const LABEL_STROKE = 2;
 const LABEL_SHADOW = 3;
 
@@ -103,6 +114,7 @@ class MapCamera {
 	private canZoomIn = false;
 	private canZoomOut = false;
 	private listening = false;
+	private heldView: HeldView | null = null;
 
 	constructor(
 		private readonly scene: Phaser.Scene,
@@ -137,6 +149,7 @@ class MapCamera {
 
 		this.listening = false;
 		this.gesture = 'idle';
+		this.heldView = null;
 		this.scene.input.off('pointerdown', this.onPointerDown);
 		this.scene.input.off('pointermove', this.onPointerMove);
 		this.scene.input.off('pointerup', this.onPointerUp);
@@ -271,7 +284,40 @@ class MapCamera {
 		previousHeight: number,
 	): void => {
 		const camera = this.scene.cameras.main;
-		const wasFitted = Math.abs(camera.zoomX - this.fitZoom) <= this.fitZoom * 0.01;
+
+		if (portraitViewport()) {
+			if (!this.heldView) {
+				this.heldView = {
+					zoom: camera.zoomX,
+					fitted: this.isFitted(camera.zoomX) || previousWidth < 1 || previousHeight < 1,
+					centerX: camera.scrollX + previousWidth / 2,
+					centerY: camera.scrollY + previousHeight / 2,
+				};
+			}
+
+			this.applyHeld();
+			return;
+		}
+
+		if (this.heldView) {
+			const held = this.heldView;
+			this.heldView = null;
+			this.updateLimits(camera.width, camera.height);
+
+			if (held.fitted) {
+				this.fitMap();
+				return;
+			}
+
+			camera.setZoom(this.clampZoom(held.zoom));
+			camera.scrollX = held.centerX - camera.width / 2;
+			camera.scrollY = held.centerY - camera.height / 2;
+			this.clampScroll();
+			this.publish();
+			return;
+		}
+
+		const wasFitted = this.isFitted(camera.zoomX);
 		const centerX = camera.scrollX + previousWidth / 2;
 		const centerY = camera.scrollY + previousHeight / 2;
 
@@ -289,6 +335,32 @@ class MapCamera {
 		this.clampScroll();
 		this.publish();
 	};
+
+	private applyHeld(): void {
+		const held = this.heldView;
+		const camera = this.scene.cameras.main;
+
+		if (!held) {
+			return;
+		}
+
+		this.updateLimits(camera.width, camera.height);
+
+		if (held.fitted) {
+			this.fitMap();
+			return;
+		}
+
+		camera.setZoom(this.clampZoom(held.zoom));
+		camera.scrollX = held.centerX - camera.width / 2;
+		camera.scrollY = held.centerY - camera.height / 2;
+		this.clampScroll();
+		this.publish();
+	}
+
+	private isFitted(zoom: number): boolean {
+		return Math.abs(zoom - this.fitZoom) <= this.fitZoom * 0.01;
+	}
 
 	private beginPinch(first: Phaser.Input.Pointer, second: Phaser.Input.Pointer): void {
 		this.gesture = 'pinch';

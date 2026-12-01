@@ -152,6 +152,8 @@ body {
 
 .enter {
 	align-self: flex-start;
+	box-sizing: border-box;
+	max-width: 100%;
 	display: inline-flex;
 	align-items: center;
 	gap: var(--space-4);
@@ -185,6 +187,10 @@ body {
 .enter:focus-visible {
 	outline: var(--stroke-2) solid var(--color-border);
 	outline-offset: var(--space-2);
+}
+
+.enter-label {
+	min-width: 0;
 }
 
 .pixel-arrow {

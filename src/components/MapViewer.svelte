@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { publicUrl } from '../lib/publicUrl';
+	import OrientationNotice from './OrientationNotice.svelte';
 	import { createMakerspaceGame } from '../map/createMakerspaceGame';
 	import type { MakerspaceSession } from '../map/createMakerspaceGame';
 	import type { MapManifest } from '../map/createMakerspaceGame';
@@ -10,6 +11,9 @@
 	let ready = $state(false);
 	let canZoomIn = $state(false);
 	let canZoomOut = $state(false);
+	let portrait = $state(
+		typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches,
+	);
 	let session: MakerspaceSession | undefined;
 
 	function resolveManifest(manifestUrl: string, manifest: MapManifest): MapManifest {
@@ -26,6 +30,13 @@
 	}
 
 	onMount(() => {
+		const orientation = window.matchMedia('(orientation: portrait)');
+		const syncOrientation = (): void => {
+			portrait = orientation.matches;
+		};
+		syncOrientation();
+		orientation.addEventListener('change', syncOrientation);
+
 		let cancelled = false;
 
 		async function start(): Promise<void> {
@@ -67,6 +78,7 @@
 		});
 
 		return () => {
+			orientation.removeEventListener('change', syncOrientation);
 			cancelled = true;
 			ready = false;
 			session?.destroy();
@@ -87,19 +99,22 @@
 	}
 </script>
 
-<div class="preview" bind:this={host}></div>
-{#if status}
-	<p class="status">{status}</p>
-{/if}
-<div class="controls">
-	<button type="button" aria-label="Aproximar" disabled={!ready || !canZoomIn} onclick={zoomIn}>+</button>
-	<button type="button" aria-label="Afastar" disabled={!ready || !canZoomOut} onclick={zoomOut}>−</button>
-	<button type="button" aria-label="Enquadrar mapa" disabled={!ready} onclick={fitMap}>
-		<svg viewBox="0 0 24 24" aria-hidden="true">
-			<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
-		</svg>
-	</button>
+<div class="stage" inert={portrait}>
+	<div class="preview" bind:this={host}></div>
+	{#if status}
+		<p class="status">{status}</p>
+	{/if}
+	<div class="controls">
+		<button type="button" aria-label="Aproximar" disabled={!ready || !canZoomIn} onclick={zoomIn}>+</button>
+		<button type="button" aria-label="Afastar" disabled={!ready || !canZoomOut} onclick={zoomOut}>−</button>
+		<button type="button" aria-label="Enquadrar mapa" disabled={!ready} onclick={fitMap}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+			</svg>
+		</button>
+	</div>
 </div>
+<OrientationNotice />
 
 <style>
 	.preview {
@@ -196,6 +211,12 @@
 		opacity: 0.4;
 		box-shadow: none;
 		cursor: default;
+	}
+
+	@media (orientation: portrait) {
+		.stage {
+			pointer-events: none;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

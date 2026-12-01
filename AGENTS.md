@@ -20,4 +20,15 @@ These rules apply to every coding agent working in this repository.
 
 The official product name is “beta kit”. The project subtitle is “um livro instrucional habitável”. The official tagline is “CIRCUITOS PARA CONSTRUIR IDEIAS”.
 
+## Terminology
+
+- Brand and physical product: beta kit. Always lowercase, two words.
+- Digital instructional product: um livro instrucional habitável.
+- Virtual spatial environment: makerspace. Do not call it “ateliê” and do not translate the word.
+- Full name of that environment, when needed: makerspace beta kit.
+- Character: avatar.
+- Learning participant: participante.
+
+The makerspace route is for landscape exploration. The entry cover stays usable in portrait and landscape. This landscape rule does not automatically apply to future editorial pages.
+
 Do not add React, SvelteKit, Tailwind CSS, or a third-party UI component library. Do not initialize Phaser, Content Collections, persistence, or testing tools until a prompt asks for that phase.

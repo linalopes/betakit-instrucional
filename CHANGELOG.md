@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — Landscape makerspace and terminology
+
+- Asked portrait visitors on `/map/` to rotate the device, without recreating the map.
+- Renamed the cover action to “entrar no makerspace”.
+- Recorded the official names for the physical kit, the instructional book, the makerspace, the avatar, and the participante.
+
 ## 0.4.0 — Camera, viewport and zoom
 
 - Separated the browser viewport from the makerspace world and fitted the whole map on entry.

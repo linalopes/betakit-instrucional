@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-04 — Camera, Viewport & Zoom.
+04A — Landscape Experience & Terminology.
 
 `/` is the instructional entry cover. `/map/` remains the spatial preview. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -153,12 +153,18 @@ The development preview is `/map/` under the site base. The viewport fills the b
 
 The camera can zoom and pan. The fitted view is the minimum zoom. The maximum is four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa.
 
+The makerspace route is landscape. A portrait viewport shows a rotation notice and blocks the map controls. Returning to landscape removes the notice and keeps the previous camera position and relative zoom when the bounds allow. The entry cover stays usable in both orientations. This landscape rule is for the spatial makerspace, not automatically for future editorial pages.
+
+The cover action is “entrar no makerspace”. The brand and physical product are beta kit. The digital product is um livro instrucional habitável. The virtual environment is the makerspace. A character is an avatar. A learning participant is a participante.
+
 Limitations:
 
 - Label glyphs use the `sans-serif` family named in the map. The browser font does not exactly match the Tiled preview raster.
 - The yellow plaque, 2px ink outline, and 3px hard shadow are the preview’s label treatment. Tiled stores the text box and layer color, not the outline or shadow.
 - The viewer does not draw editor overlays, follow an avatar, or test collisions.
 - Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
+- Portrait and landscape were checked by changing the browser viewport. A physical device has not been rotated for that check.
+- The entrance plaque still reads “Entrada beta kit” in the Tiled source. The desired text is “entrada do makerspace”. The source was not changed in this phase.
 
 ## Language
 
