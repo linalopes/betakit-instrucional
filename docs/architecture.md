@@ -40,12 +40,12 @@ User-facing content is Brazilian Portuguese (`pt-BR`). Source code and technical
 
 | Concern | Status |
 |---|---|
-| Astro application shell | Installed. Static output. `src/pages/index.astro` remains the technical entry. `/map/` is the spatial preview. |
-| Svelte interface | `MapViewer.svelte` mounts the map viewer in the browser. |
-| Phaser spatial engine | Phaser 4.2.1 renders the prepared map in `src/map/createMakerspaceGame.ts`. It is created only in the browser. |
+| Astro application shell | Installed. Static output. `/` is the entry cover. `/map/` is the spatial view. |
+| Svelte interface | `MapViewer.svelte` mounts the map and the three camera buttons in the browser. |
+| Phaser spatial engine | Phaser 4.2.1 renders the prepared map in `src/map/createMakerspaceGame.ts`. The canvas uses `Scale.RESIZE`. The camera fits, zooms, and pans the world. Touch input is enabled explicitly. It is created only in the browser. |
 | TypeScript | Strict mode, through `astro/tsconfigs/strict`. |
 | Tiled spatial assets | Source in `design/tiled/production/`. Runtime copy in generated `public/maps/`. |
-| Brand tokens | `src/styles/tokens.css`, `typography.css`, and `global.css`. The preview background uses the editorial token. |
+| Brand tokens | `src/styles/tokens.css`, `typography.css`, and `global.css`. The space outside the map uses the brand purple token. |
 
 Astro configuration lives in `astro.config.mjs`. Svelte preprocessing lives in `svelte.config.js`.
 
@@ -64,6 +64,6 @@ Astro configuration lives in `astro.config.mjs`. Svelte preprocessing lives in `
 
 These are boundaries for later work. Phase 01 does not add packages, modules, or abstractions for them.
 
-## What is intentionally absent
+## Current boundaries
 
-The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. There is no avatar, camera control, collision system, content collection, persistence layer, authentication, backend, or deployment configuration.
+The map viewer draws visible tile layers in source order and text objects from object layers. Collision rectangles, interaction zones, room zones, and spawn points remain in the runtime JSON and are not drawn. The camera can fit, zoom, and pan. Its minimum zoom is the fitted view and its maximum is four times that zoom. There is no avatar, camera follow, collision system, content collection, persistence layer, or authentication. Deployment is the GitHub Pages workflow in `.github/workflows/deploy.yml`.

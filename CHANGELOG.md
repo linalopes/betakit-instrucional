@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Camera, viewport and zoom
+
+- Separated the browser viewport from the makerspace world and fitted the whole map on entry.
+- Added wheel, pinch, and drag navigation, plus zoom-in, zoom-out, and fit controls.
+- Kept the minimum zoom at the fitted view and the maximum at four times that zoom.
+
 ## 0.3.1 — Deployment and map frame
 
 - Published the static site with GitHub Actions to https://linalopes.github.io/betakit-instrucional/.

@@ -10,7 +10,7 @@ Project subtitle: **um livro instrucional habitável**
 
 ## Current phase
 
-03A — Deployment and visual continuity.
+04 — Camera, Viewport & Zoom.
 
 `/` is the instructional entry cover. `/map/` remains the spatial preview. The published site is [https://linalopes.github.io/betakit-instrucional/](https://linalopes.github.io/betakit-instrucional/).
 
@@ -149,13 +149,16 @@ Phaser 4.2.1 does not load external `.tsj` tilesets. `scripts/prepare-map.mjs` r
 npm run prepare-map
 ```
 
-The development preview is `/map/` under the site base. It fits the whole map in the viewport. The space around the fitted canvas uses the brand purple token. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
+The development preview is `/map/` under the site base. The viewport fills the browser and the Phaser camera fits the whole map in the center. The space outside the map uses the brand purple token. Tile layers render in file order. Text objects render as the yellow signage seen in `preview.png`. Collision rectangles, interaction zones, room zones, and spawn points stay in the runtime data and are not drawn.
+
+The camera can zoom and pan. The fitted view is the minimum zoom. The maximum is four times that fitted zoom (`MAX_ZOOM_FACTOR` in `src/map/createMakerspaceGame.ts`). Desktop uses the wheel and drag. Touch uses one finger to pan and two fingers to pinch. Three buttons sit at the bottom-right: Aproximar, Afastar, and Enquadrar mapa.
 
 Limitations:
 
 - Label glyphs use the `sans-serif` family named in the map. The browser font does not exactly match the Tiled preview raster.
 - The yellow plaque, 2px ink outline, and 3px hard shadow are the preview’s label treatment. Tiled stores the text box and layer color, not the outline or shadow.
-- The viewer does not pan, zoom, or draw editor overlays.
+- The viewer does not draw editor overlays, follow an avatar, or test collisions.
+- Pinch and single-finger drag were checked with simulated touch events in a desktop browser. A physical device has not been used for that check.
 
 ## Language
 

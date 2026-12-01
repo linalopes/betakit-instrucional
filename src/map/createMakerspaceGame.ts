@@ -45,10 +45,31 @@ type TiledMap = {
 	layers?: TiledLayer[];
 };
 
+export type CameraAvailability = {
+	canZoomIn: boolean;
+	canZoomOut: boolean;
+};
+
 type MapHooks = {
 	onReady: () => void;
 	onError: (detail: string) => void;
+	onCameraChange: (availability: CameraAvailability) => void;
 };
+
+export type MakerspaceSession = {
+	zoomIn: () => void;
+	zoomOut: () => void;
+	fitMap: () => void;
+	destroy: () => void;
+};
+
+/** Maximum zoom as a multiple of the fitted zoom. Adjust after review. */
+const MAX_ZOOM_FACTOR = 4;
+const BUTTON_ZOOM_FACTOR = 1.25;
+const WHEEL_ZOOM_SENSITIVITY = 0.0015;
+const DRAG_THRESHOLD = 4;
+
+type Gesture = 'idle' | 'drag' | 'pinch';
 
 const LABEL_STROKE = 2;
 const LABEL_SHADOW = 3;
@@ -69,12 +90,332 @@ function origin(alignment: string | undefined, center: string): number {
 	return 0;
 }
 
+class MapCamera {
+	private fitZoom = 1;
+	private maxZoom = MAX_ZOOM_FACTOR;
+	private gesture: Gesture = 'idle';
+	private lastX = 0;
+	private lastY = 0;
+	private dragDistance = 0;
+	private pinchDistance = 1;
+	private pinchMidX = 0;
+	private pinchMidY = 0;
+	private canZoomIn = false;
+	private canZoomOut = false;
+	private listening = false;
+
+	constructor(
+		private readonly scene: Phaser.Scene,
+		private readonly worldWidth: number,
+		private readonly worldHeight: number,
+		private readonly onChange: (availability: CameraAvailability) => void,
+	) {}
+
+	start(): void {
+		const parent = this.scene.game.canvas.parentElement;
+		const brand = parent ? readTokenColor(parent, '--color-purple') : undefined;
+
+		if (brand !== undefined) {
+			this.scene.cameras.main.setBackgroundColor(brand);
+		}
+
+		this.scene.input.on('pointerdown', this.onPointerDown);
+		this.scene.input.on('pointermove', this.onPointerMove);
+		this.scene.input.on('pointerup', this.onPointerUp);
+		this.scene.input.on('pointerupoutside', this.onPointerUp);
+		this.scene.input.on('gameout', this.onPointerUp);
+		this.scene.input.on('wheel', this.onWheel);
+		this.scene.scale.on('resize', this.onResize);
+		this.listening = true;
+		this.fitMap();
+	}
+
+	stop(): void {
+		if (!this.listening) {
+			return;
+		}
+
+		this.listening = false;
+		this.gesture = 'idle';
+		this.scene.input.off('pointerdown', this.onPointerDown);
+		this.scene.input.off('pointermove', this.onPointerMove);
+		this.scene.input.off('pointerup', this.onPointerUp);
+		this.scene.input.off('pointerupoutside', this.onPointerUp);
+		this.scene.input.off('gameout', this.onPointerUp);
+		this.scene.input.off('wheel', this.onWheel);
+		this.scene.scale.off('resize', this.onResize);
+	}
+
+	zoomIn(): void {
+		this.zoomBy(BUTTON_ZOOM_FACTOR);
+	}
+
+	zoomOut(): void {
+		this.zoomBy(1 / BUTTON_ZOOM_FACTOR);
+	}
+
+	fitMap(): void {
+		const camera = this.scene.cameras.main;
+		this.updateLimits(camera.width, camera.height);
+
+		if (camera.width < 1 || camera.height < 1) {
+			return;
+		}
+
+		camera.setZoom(this.fitZoom);
+		this.center();
+		this.clampScroll();
+		this.publish();
+	}
+
+	private zoomBy(factor: number): void {
+		const camera = this.scene.cameras.main;
+		this.zoomAround(camera.zoomX * factor, camera.width / 2, camera.height / 2);
+	}
+
+	private readonly onPointerDown = (): void => {
+		const pointers = this.downPointers();
+
+		if (pointers.length >= 2) {
+			this.beginPinch(pointers[0], pointers[1]);
+			return;
+		}
+
+		const pointer = pointers[0];
+
+		if (!pointer) {
+			return;
+		}
+
+		this.gesture = 'drag';
+		this.lastX = pointer.x;
+		this.lastY = pointer.y;
+		this.dragDistance = 0;
+	};
+
+	private readonly onPointerMove = (): void => {
+		const pointers = this.downPointers();
+
+		if (pointers.length >= 2) {
+			if (this.gesture !== 'pinch') {
+				this.beginPinch(pointers[0], pointers[1]);
+				return;
+			}
+
+			this.updatePinch(pointers[0], pointers[1]);
+			return;
+		}
+
+		const pointer = pointers[0];
+
+		if (this.gesture !== 'drag' || !pointer) {
+			return;
+		}
+
+		const dx = pointer.x - this.lastX;
+		const dy = pointer.y - this.lastY;
+		this.dragDistance += Math.hypot(dx, dy);
+
+		if (this.dragDistance < DRAG_THRESHOLD) {
+			return;
+		}
+
+		this.panBy(dx, dy);
+		this.lastX = pointer.x;
+		this.lastY = pointer.y;
+	};
+
+	private readonly onPointerUp = (): void => {
+		const pointers = this.downPointers();
+
+		if (pointers.length >= 2) {
+			this.beginPinch(pointers[0], pointers[1]);
+			return;
+		}
+
+		if (pointers.length === 1) {
+			this.gesture = 'drag';
+			this.lastX = pointers[0].x;
+			this.lastY = pointers[0].y;
+			this.dragDistance = 0;
+			return;
+		}
+
+		this.gesture = 'idle';
+	};
+
+	private readonly onWheel = (
+		pointer: Phaser.Input.Pointer,
+		_over: Phaser.GameObjects.GameObject[],
+		deltaX: number,
+		deltaY: number,
+	): void => {
+		const delta = deltaY === 0 ? deltaX : deltaY;
+
+		if (delta === 0) {
+			return;
+		}
+
+		this.zoomAround(
+			this.scene.cameras.main.zoomX * Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY),
+			pointer.x,
+			pointer.y,
+		);
+	};
+
+	private readonly onResize = (
+		_gameSize: Phaser.Structs.Size,
+		_baseSize: Phaser.Structs.Size,
+		_displaySize: Phaser.Structs.Size,
+		previousWidth: number,
+		previousHeight: number,
+	): void => {
+		const camera = this.scene.cameras.main;
+		const wasFitted = Math.abs(camera.zoomX - this.fitZoom) <= this.fitZoom * 0.01;
+		const centerX = camera.scrollX + previousWidth / 2;
+		const centerY = camera.scrollY + previousHeight / 2;
+
+		this.updateLimits(camera.width, camera.height);
+
+		if (wasFitted || previousWidth < 1 || previousHeight < 1) {
+			this.fitMap();
+			return;
+		}
+
+		const zoom = this.clampZoom(camera.zoomX);
+		camera.setZoom(zoom);
+		camera.scrollX = centerX - camera.width / 2;
+		camera.scrollY = centerY - camera.height / 2;
+		this.clampScroll();
+		this.publish();
+	};
+
+	private beginPinch(first: Phaser.Input.Pointer, second: Phaser.Input.Pointer): void {
+		this.gesture = 'pinch';
+		this.pinchDistance = Math.max(1, Math.hypot(first.x - second.x, first.y - second.y));
+		this.pinchMidX = (first.x + second.x) / 2;
+		this.pinchMidY = (first.y + second.y) / 2;
+	}
+
+	private updatePinch(first: Phaser.Input.Pointer, second: Phaser.Input.Pointer): void {
+		const distance = Math.hypot(first.x - second.x, first.y - second.y);
+		const midX = (first.x + second.x) / 2;
+		const midY = (first.y + second.y) / 2;
+
+		if (distance < 1) {
+			return;
+		}
+
+		this.panBy(midX - this.pinchMidX, midY - this.pinchMidY);
+		this.zoomAround(
+			this.scene.cameras.main.zoomX * (distance / this.pinchDistance),
+			midX,
+			midY,
+		);
+		this.pinchDistance = distance;
+		this.pinchMidX = midX;
+		this.pinchMidY = midY;
+	}
+
+	private panBy(screenX: number, screenY: number): void {
+		const camera = this.scene.cameras.main;
+		camera.scrollX -= screenX / camera.zoomX;
+		camera.scrollY -= screenY / camera.zoomY;
+		this.clampScroll();
+	}
+
+	private zoomAround(nextZoom: number, screenX: number, screenY: number): void {
+		const camera = this.scene.cameras.main;
+		const previous = camera.zoomX;
+		const zoom = this.clampZoom(nextZoom);
+
+		if (camera.width < 1 || camera.height < 1 || Math.abs(zoom - previous) < 0.000001) {
+			this.publish();
+			return;
+		}
+
+		const worldX =
+			camera.scrollX + camera.width / 2 - camera.width / (2 * previous) + screenX / previous;
+		const worldY =
+			camera.scrollY + camera.height / 2 - camera.height / (2 * previous) + screenY / previous;
+
+		camera.setZoom(zoom);
+		camera.scrollX = worldX - camera.width / 2 + camera.width / (2 * zoom) - screenX / zoom;
+		camera.scrollY = worldY - camera.height / 2 + camera.height / (2 * zoom) - screenY / zoom;
+		this.clampScroll();
+		this.publish();
+	}
+
+	private center(): void {
+		const camera = this.scene.cameras.main;
+		camera.scrollX = this.worldWidth / 2 - camera.width / 2;
+		camera.scrollY = this.worldHeight / 2 - camera.height / 2;
+	}
+
+	private clampScroll(): void {
+		const camera = this.scene.cameras.main;
+		camera.scrollX = this.clampAxis(camera.scrollX, camera.width, this.worldWidth, camera.zoomX);
+		camera.scrollY = this.clampAxis(camera.scrollY, camera.height, this.worldHeight, camera.zoomY);
+	}
+
+	private clampAxis(scroll: number, viewport: number, world: number, zoom: number): number {
+		const display = viewport / zoom;
+		const min = display / 2 - viewport / 2;
+		const max = world - viewport / 2 - display / 2;
+
+		if (min >= max) {
+			return world / 2 - viewport / 2;
+		}
+
+		return Math.min(max, Math.max(min, scroll));
+	}
+
+	private clampZoom(value: number): number {
+		if (!Number.isFinite(value)) {
+			return this.fitZoom;
+		}
+
+		return Math.min(this.maxZoom, Math.max(this.fitZoom, value));
+	}
+
+	private updateLimits(width: number, height: number): void {
+		if (width < 1 || height < 1 || this.worldWidth < 1 || this.worldHeight < 1) {
+			this.fitZoom = 1;
+			this.maxZoom = MAX_ZOOM_FACTOR;
+			return;
+		}
+
+		this.fitZoom = Math.min(width / this.worldWidth, height / this.worldHeight);
+		this.maxZoom = this.fitZoom * MAX_ZOOM_FACTOR;
+	}
+
+	private downPointers(): Phaser.Input.Pointer[] {
+		return this.scene.input.manager.pointers.filter((pointer) => pointer.isDown);
+	}
+
+	private publish(): void {
+		const camera = this.scene.cameras.main;
+		const canZoomIn = camera.zoomX < this.maxZoom - this.fitZoom * 0.01;
+		const canZoomOut = camera.zoomX > this.fitZoom + this.fitZoom * 0.01;
+
+		if (canZoomIn === this.canZoomIn && canZoomOut === this.canZoomOut) {
+			return;
+		}
+
+		this.canZoomIn = canZoomIn;
+		this.canZoomOut = canZoomOut;
+		this.onChange({ canZoomIn, canZoomOut });
+	}
+}
+
 class MakerspaceScene extends Phaser.Scene {
 	private failed = false;
+	private cameraControl: MapCamera | undefined;
 
 	constructor(
 		private readonly manifest: MapManifest,
 		private readonly hooks: MapHooks,
+		private readonly registerCamera: (camera: MapCamera) => void,
 	) {
 		super('makerspace');
 	}
@@ -98,6 +439,17 @@ class MakerspaceScene extends Phaser.Scene {
 
 		try {
 			const map = this.make.tilemap({ key: 'makerspace' });
+			const worldWidth = map.width * map.tileWidth;
+			const worldHeight = map.height * map.tileHeight;
+			const paper = this.add.rectangle(
+				worldWidth / 2,
+				worldHeight / 2,
+				worldWidth,
+				worldHeight,
+				hexColor(this.manifest.backgroundColor),
+			);
+			paper.setDepth(-10);
+
 			const tilesets = this.manifest.tilesets.map((entry) => {
 				const tileset = map.addTilesetImage(entry.name, entry.name);
 
@@ -123,6 +475,12 @@ class MakerspaceScene extends Phaser.Scene {
 			}
 
 			this.drawSignage();
+			this.cameraControl = new MapCamera(this, worldWidth, worldHeight, this.hooks.onCameraChange);
+			this.registerCamera(this.cameraControl);
+			this.cameraControl.start();
+			this.events.once('shutdown', () => {
+				this.cameraControl?.stop();
+			});
 			this.hooks.onReady();
 		} catch (error) {
 			const detail = error instanceof Error ? error.message : 'Could not create the map.';
@@ -208,24 +566,58 @@ class MakerspaceScene extends Phaser.Scene {
 	}
 }
 
+function readTokenColor(element: HTMLElement, token: string): number | undefined {
+	const raw = getComputedStyle(element).getPropertyValue(token).trim();
+
+	if (!raw.startsWith('#')) {
+		return undefined;
+	}
+
+	const value = Number.parseInt(raw.slice(1), 16);
+	return Number.isFinite(value) ? value : undefined;
+}
+
 export function createMakerspaceGame(
 	parent: HTMLElement,
 	manifest: MapManifest,
 	hooks: MapHooks,
-): Phaser.Game {
-	return new Phaser.Game({
+): MakerspaceSession {
+	let camera: MapCamera | undefined;
+	const scene = new MakerspaceScene(manifest, hooks, (created) => {
+		camera = created;
+	});
+	const background = readTokenColor(parent, '--color-purple');
+	const game = new Phaser.Game({
 		type: Phaser.AUTO,
 		parent,
-		width: manifest.width * manifest.tileWidth,
-		height: manifest.height * manifest.tileHeight,
-		backgroundColor: manifest.backgroundColor,
+		width: Math.max(1, parent.clientWidth),
+		height: Math.max(1, parent.clientHeight),
+		backgroundColor: background,
 		pixelArt: true,
 		banner: false,
 		audio: { noAudio: true },
-		scale: {
-			mode: Phaser.Scale.FIT,
-			autoCenter: Phaser.Scale.CENTER_BOTH,
+		input: {
+			// Phaser enables touch only after a device probe. Force it so pinch and drag work on touch screens.
+			touch: true,
+			activePointers: 2,
+			mouse: {
+				preventDefaultWheel: true,
+			},
 		},
-		scene: new MakerspaceScene(manifest, hooks),
+		scale: {
+			mode: Phaser.Scale.RESIZE,
+			autoCenter: Phaser.Scale.NO_CENTER,
+		},
+		scene,
 	});
+
+	return {
+		zoomIn: () => camera?.zoomIn(),
+		zoomOut: () => camera?.zoomOut(),
+		fitMap: () => camera?.fitMap(),
+		destroy: () => {
+			camera?.stop();
+			game.destroy(true);
+		},
+	};
 }

@@ -1,18 +1,17 @@
 # Roadmap
 
-This sequence is provisional. Each phase receives its own implementation prompt. The project owner reviews and approves a phase before the next one begins. Do not start a later phase from this document alone.
+Phases 01 through 06 are the approved sequence. Each phase receives its own implementation prompt. The project owner reviews and approves a phase before the next one begins. Do not start a later phase from this document alone.
 
 | Phase | Name |
 |---|---|
 | 01 | Project Foundation |
 | 02 | Existing Tiled Map Integration |
-| 03 | Avatar and Spatial Navigation |
-| 04 | Application Interface |
-| 05 | Markdown Editorial Architecture |
-| 06 | Spatial Objects and Content Interactions |
-| 07 | Personal Workspace and Local Persistence |
-| 08 | Learning Progress and Badges |
-| 09 | Interactive Workbenches |
-| 10 | Offline Access and Portability |
+| 03 | Entry Cover |
+| 03A | Deployment & Visual Continuity |
+| 04 | Camera, Viewport & Zoom |
+| 05 | Avatar & Movement |
+| 06 | Collisions & Circulation |
 
-Phase 01 establishes the development environment, Astro, Svelte, TypeScript, the Phaser dependency, the repository, the brand tokens, and this documentation. The existing Tiled project is placed in `design/tiled/production/` by the project owner after this phase. Integrating it is Phase 02.
+Later work stays provisional and is not part of the approved sequence: application interface, Markdown editorial architecture, spatial objects and content interactions, personal workspace and local persistence, learning progress and badges, interactive workbenches, and offline access.
+
+Phase 01 establishes the development environment, Astro, Svelte, TypeScript, the Phaser dependency, the repository, the brand tokens, and this documentation. The existing Tiled project lives in `design/tiled/production/`. Phase 02 renders it. Phase 03 is the entry cover. Phase 03A publishes the static site. Phase 04 adds camera navigation. Do not start Phase 05 from this document alone.
